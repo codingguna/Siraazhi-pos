@@ -60,6 +60,47 @@
                 <input type="text" id="setFooterTa">
               </div>
             </div>
+            <!-- Store Branding & Logo Upload -->
+            <div style="border-top:1px dashed #cbd5e1; padding-top:14px; margin-top:8px;">
+              <h4 style="margin:0 0 10px 0; font-size:14px; color:#1e293b; display:flex; align-items:center; gap:6px;">
+                <span>🖼 Store Branding Logos</span>
+                <small style="color:#64748b; font-weight:normal; font-size:11.5px;">(Printed on 80mm/58mm thermal receipts & A4 invoices)</small>
+              </h4>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                <!-- Primary Logo Card -->
+                <div style="border:1px solid #e2e8f0; border-radius:6px; padding:12px; background:#f8fafc;">
+                  <label style="font-weight:700; font-size:12px; display:block; margin-bottom:6px;">Primary Logo (Default / Main):</label>
+                  <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
+                    <div id="previewLogoPrimaryContainer" style="width:60px; height:60px; border:1px dashed #cbd5e1; border-radius:4px; display:flex; align-items:center; justify-content:center; background:#fff; overflow:hidden;">
+                      <img id="previewLogoPrimary" src="/assets/vfpcl-logo.jpg" alt="Primary Logo" style="max-width:54px; max-height:54px; object-fit:contain;" />
+                    </div>
+                    <div>
+                      <input type="file" id="fileLogoPrimary" accept="image/*" style="display:none;" onchange="handleLogoUpload(this, 'primary')" />
+                      <button type="button" class="btn btn-secondary btn-sm" onclick="$('fileLogoPrimary').click()">Upload Logo</button>
+                      <button type="button" class="btn btn-sm" style="color:#dc2626; background:transparent; border:none; margin-top:4px; padding:2px 4px;" onclick="resetLogo('primary')">Reset</button>
+                    </div>
+                  </div>
+                  <small style="color:#64748b; font-size:10.5px;">Appears on all receipts, A4 invoices, and PDF bills.</small>
+                </div>
+
+                <!-- Secondary Brand Logo Card -->
+                <div style="border:1px solid #e2e8f0; border-radius:6px; padding:12px; background:#f8fafc;">
+                  <label style="font-weight:700; font-size:12px; display:block; margin-bottom:6px;">Secondary Brand Logo (Optional):</label>
+                  <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
+                    <div id="previewLogoSecondaryContainer" style="width:60px; height:60px; border:1px dashed #cbd5e1; border-radius:4px; display:flex; align-items:center; justify-content:center; background:#fff; overflow:hidden;">
+                      <img id="previewLogoSecondary" src="/assets/siraazhi-logo.jpg" alt="Secondary Logo" style="max-width:54px; max-height:54px; object-fit:contain;" />
+                    </div>
+                    <div>
+                      <input type="file" id="fileLogoSecondary" accept="image/*" style="display:none;" onchange="handleLogoUpload(this, 'secondary')" />
+                      <button type="button" class="btn btn-secondary btn-sm" onclick="$('fileLogoSecondary').click()">Upload Brand Logo</button>
+                      <button type="button" class="btn btn-sm" style="color:#dc2626; background:transparent; border:none; margin-top:4px; padding:2px 4px;" onclick="resetLogo('secondary')">Remove</button>
+                    </div>
+                  </div>
+                  <small style="color:#64748b; font-size:10.5px;">For dual branding (displayed side-by-side with primary logo).</small>
+                </div>
+              </div>
+            </div>
+
             <button class="btn btn-primary" onclick="saveSettingsForm()">Save Business Profile</button>
           </div>
         </div>

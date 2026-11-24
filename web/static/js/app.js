@@ -1913,10 +1913,13 @@ async function deleteCategoryCRUD(id, name) {
   }
 }
 
-async function loadInventoryTable() {
+async function loadInventoryTable(fetchFromApi = true) {
   if (!IS_MASTER_MODE) return;
   try {
-    PRODUCTS = await api('GET', '/api/products');
+    if (fetchFromApi) {
+      PRODUCTS = await api('GET', '/api/products');
+    }
+    updateSortIcons('thSort_inv_', TABLE_SORT_STATE.inventory.key, TABLE_SORT_STATE.inventory.dir);
     const tbody = $('inventoryTableBody');
     const catFilter = ($('invCategoryFilter') ? $('invCategoryFilter').value : 'all') || 'all';
 
@@ -2446,6 +2449,241 @@ function closeCustomerDirectoryModal() {
 // --------------------------------------------------------------------------
 // Master Customers Page & Full Customer CRUD
 // --------------------------------------------------------------------------
+
+// --------------------------------------------------------------------------
+// Generic Table Sorting State & Controller
+// --------------------------------------------------------------------------
+const TABLE_SORT_STATE = {
+  customers: { key: 'name', dir: 'asc' },
+  bills: { key: 'date', dir: 'desc' },
+  returns: { key: 'date', dir: 'desc' },
+  inventory: { key: 'nameEn', dir: 'asc' },
+  purchases: { key: 'date', dir: 'desc' },
+  expenses: { key: 'date', dir: 'desc' },
+  stockMoves: { key: 'date', dir: 'desc' }
+};
+
+let PURCHASES_DATA = [];
+let EXPENSES_DATA = [];
+let STOCK_MOVES_DATA = [];
+let RETURNS_DATA = [];
+
+function updateSortIcons(prefix, activeKey, activeDir) {
+  const icons = document.querySelectorAll('[id^="' + prefix + '"]');
+  icons.forEach(icon => {
+    const th = icon.closest('th');
+    if (icon.id === prefix + activeKey) {
+      icon.textContent = activeDir === 'asc' ? '▲' : '▼';
+      if (th) {
+        th.classList.remove('sort-asc', 'sort-desc');
+        th.classList.add(activeDir === 'asc' ? 'sort-asc' : 'sort-desc');
+      }
+    } else {
+      icon.textContent = '↕';
+      if (th) {
+        th.classList.remove('sort-asc', 'sort-desc');
+      }
+    }
+  });
+}
+
+function genericComparator(a, b, key, dir) {
+  let valA = a[key];
+  let valB = b[key];
+
+  if (valA === undefined || valA === null) valA = '';
+  if (valB === undefined || valB === null) valB = '';
+
+  if (typeof valA === 'string') valA = valA.toLowerCase().trim();
+  if (typeof valB === 'string') valB = valB.toLowerCase().trim();
+
+  let res = 0;
+  if (typeof valA === 'number' && typeof valB === 'number') {
+    res = valA - valB;
+  } else {
+    res = String(valA).localeCompare(String(valB), undefined, { numeric: true, sensitivity: 'base' });
+  }
+
+  return dir === 'desc' ? -res : res;
+}
+
+// 1. Customers Sorting (Name, Mobile, Orders, Spent, Balance, etc.)
+function sortCustomersTable(key) {
+  const state = TABLE_SORT_STATE.customers;
+  if (state.key === key) {
+    state.dir = state.dir === 'asc' ? 'desc' : 'asc';
+  } else {
+    state.key = key;
+    state.dir = (key === 'totalSpent' || key === 'billsCount' || key === 'balance') ? 'desc' : 'asc';
+  }
+
+  updateSortIcons('thSort_cust_', state.key, state.dir);
+
+  CUSTOMERS_PAGE_DATA.sort((a, b) => {
+    if (key === 'type') {
+      const typeA = a.gstin && a.gstin.trim() ? 'b2b wholesale' : 'retail consumer';
+      const typeB = b.gstin && b.gstin.trim() ? 'b2b wholesale' : 'retail consumer';
+      const res = typeA.localeCompare(typeB);
+      return state.dir === 'desc' ? -res : res;
+    }
+    return genericComparator(a, b, key, state.dir);
+  });
+
+  renderCustomersPageTable(CUSTOMERS_PAGE_DATA);
+}
+
+// 2. Sales & Invoices Sorting (Default by Date DESC, with Bill No, Customer, Amount, etc.)
+function sortBillsTable(key) {
+  const state = TABLE_SORT_STATE.bills;
+  if (state.key === key) {
+    state.dir = state.dir === 'asc' ? 'desc' : 'asc';
+  } else {
+    state.key = key;
+    state.dir = (key === 'date' || key === 'grandTotal' || key === 'subtotal' || key === 'tax') ? 'desc' : 'asc';
+  }
+
+  updateSortIcons('thSort_bill_', state.key, state.dir);
+
+  ALL_BILLS.sort((a, b) => {
+    if (key === 'customer') {
+      const nameA = (a.customer && a.customer.name) || '';
+      const nameB = (b.customer && b.customer.name) || '';
+      const res = nameA.localeCompare(nameB, undefined, { numeric: true, sensitivity: 'base' });
+      return state.dir === 'desc' ? -res : res;
+    }
+    if (key === 'type') {
+      const typeA = a.gstOn ? 'gst' : 'cash';
+      const typeB = b.gstOn ? 'gst' : 'cash';
+      const res = typeA.localeCompare(typeB);
+      return state.dir === 'desc' ? -res : res;
+    }
+    if (key === 'tax') {
+      const res = (a.gstAmt || 0) - (b.gstAmt || 0);
+      return state.dir === 'desc' ? -res : res;
+    }
+    return genericComparator(a, b, key, state.dir);
+  });
+
+  renderBillsTableDirect(ALL_BILLS);
+}
+
+// 3. Returns & Credit Notes Sorting
+function sortReturnsTable(key) {
+  const state = TABLE_SORT_STATE.returns;
+  if (state.key === key) {
+    state.dir = state.dir === 'asc' ? 'desc' : 'asc';
+  } else {
+    state.key = key;
+    state.dir = (key === 'date' || key === 'refundTotal' || key === 'taxAmt') ? 'desc' : 'asc';
+  }
+
+  updateSortIcons('thSort_ret_', state.key, state.dir);
+
+  RETURNS_DATA.sort((a, b) => {
+    if (key === 'customer') {
+      const nameA = (a.customer && a.customer.name) || '';
+      const nameB = (b.customer && b.customer.name) || '';
+      const res = nameA.localeCompare(nameB, undefined, { numeric: true, sensitivity: 'base' });
+      return state.dir === 'desc' ? -res : res;
+    }
+    if (key === 'taxAmt') {
+      const res = (a.gstAmt || 0) - (b.gstAmt || 0);
+      return state.dir === 'desc' ? -res : res;
+    }
+    return genericComparator(a, b, key, state.dir);
+  });
+
+  renderReturnsTableDirect(RETURNS_DATA);
+}
+
+// 4. Inventory Catalog Sorting
+function sortInventoryTable(key) {
+  const state = TABLE_SORT_STATE.inventory;
+  if (state.key === key) {
+    state.dir = state.dir === 'asc' ? 'desc' : 'asc';
+  } else {
+    state.key = key;
+    state.dir = (key === 'price' || key === 'mrp' || key === 'stock' || key === 'stockValue' || key === 'gstPct') ? 'desc' : 'asc';
+  }
+
+  updateSortIcons('thSort_inv_', state.key, state.dir);
+
+  PRODUCTS.sort((a, b) => {
+    if (key === 'stockValue') {
+      const valA = (a.stock || 0) * (a.price || 0);
+      const valB = (b.stock || 0) * (b.price || 0);
+      const res = valA - valB;
+      return state.dir === 'desc' ? -res : res;
+    }
+    return genericComparator(a, b, key, state.dir);
+  });
+
+  loadInventoryTable(false); // pass false to avoid re-fetching
+}
+
+// 5. Purchases Sorting
+function sortPurchasesTable(key) {
+  const state = TABLE_SORT_STATE.purchases;
+  if (state.key === key) {
+    state.dir = state.dir === 'asc' ? 'desc' : 'asc';
+  } else {
+    state.key = key;
+    state.dir = (key === 'date' || key === 'cost' || key === 'qty') ? 'desc' : 'asc';
+  }
+
+  updateSortIcons('thSort_pu_', state.key, state.dir);
+
+  PURCHASES_DATA.sort((a, b) => genericComparator(a, b, key, state.dir));
+  renderPurchasesTableDirect(PURCHASES_DATA);
+}
+
+// 6. Expenses Sorting
+function sortExpensesTable(key) {
+  const state = TABLE_SORT_STATE.expenses;
+  if (state.key === key) {
+    state.dir = state.dir === 'asc' ? 'desc' : 'asc';
+  } else {
+    state.key = key;
+    state.dir = (key === 'date' || key === 'amount') ? 'desc' : 'asc';
+  }
+
+  updateSortIcons('thSort_ex_', state.key, state.dir);
+
+  EXPENSES_DATA.sort((a, b) => genericComparator(a, b, key, state.dir));
+  renderExpensesTableDirect(EXPENSES_DATA);
+}
+
+// 7. Stock Moves Sorting
+function sortStockMovesTable(key) {
+  const state = TABLE_SORT_STATE.stockMoves;
+  if (state.key === key) {
+    state.dir = state.dir === 'asc' ? 'desc' : 'asc';
+  } else {
+    state.key = key;
+    state.dir = (key === 'date' || key === 'delta') ? 'desc' : 'asc';
+  }
+
+  updateSortIcons('thSort_move_', state.key, state.dir);
+
+  STOCK_MOVES_DATA.sort((a, b) => {
+    if (key === 'item') {
+      const pA = PRODUCTS.find(x => x.id === a.productId);
+      const pB = PRODUCTS.find(x => x.id === b.productId);
+      const nameA = pA ? pA.nameEn : (a.productId || '');
+      const nameB = pB ? pB.nameEn : (b.productId || '');
+      const res = nameA.localeCompare(nameB);
+      return state.dir === 'desc' ? -res : res;
+    }
+    if (key === 'delta') {
+      const res = (a.qty || 0) - (b.qty || 0);
+      return state.dir === 'desc' ? -res : res;
+    }
+    return genericComparator(a, b, key, state.dir);
+  });
+
+  renderStockMovesDirect(STOCK_MOVES_DATA);
+}
+
 let CUSTOMERS_PAGE_DATA = [];
 let customersSearchTimeout = null;
 
@@ -2483,6 +2721,7 @@ async function loadCustomersPage(searchQuery = '') {
 
 function renderCustomersPageTable(list) {
   const tbody = $('customersTableBody');
+  updateSortIcons('thSort_cust_', TABLE_SORT_STATE.customers.key, TABLE_SORT_STATE.customers.dir);
   if (!tbody) return;
 
   if (!list || list.length === 0) {
@@ -2769,28 +3008,36 @@ async function loadStockMoves() {
   if (!IS_MASTER_MODE) return;
   try {
     const moves = await api('GET', '/api/inventory/moves?limit=100');
-    const list = moves || [];
-    if (!list.length) {
-      $('stockMovesBody').innerHTML = `<tr><td colspan="5" class="center muted-text" style="padding:16px;">No stock movements recorded yet</td></tr>`;
-      return;
-    }
-    $('stockMovesBody').innerHTML = list.map(m => {
-      const p = PRODUCTS.find(x => x.id === m.productId);
-      return `
-        <tr>
-          <td>${m.date}</td>
-          <td><b>${p ? p.nameEn : m.productId}</b></td>
-          <td><span class="chip-btn">${m.type}</span></td>
-          <td style="font-weight:bold; color:${m.qty >= 0 ? '#10b981' : '#ef4444'}">
-            ${m.qty > 0 ? '+' : ''}${m.qty}
-          </td>
-          <td>${m.note}</td>
-        </tr>
-      `;
-    }).join('');
+    STOCK_MOVES_DATA = moves || [];
+    renderStockMovesDirect(STOCK_MOVES_DATA);
   } catch (err) {
     console.error('Stock moves load failed:', err);
   }
+}
+
+function renderStockMovesDirect(list) {
+  const tbody = $('stockMovesBody');
+  if (!tbody) return;
+  updateSortIcons('thSort_move_', TABLE_SORT_STATE.stockMoves.key, TABLE_SORT_STATE.stockMoves.dir);
+
+  if (!list || !list.length) {
+    tbody.innerHTML = `<tr><td colspan="5" class="center muted-text" style="padding:16px;">No stock movements recorded yet</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(m => {
+    const p = PRODUCTS.find(x => x.id === m.productId);
+    return `
+      <tr>
+        <td>${m.date}</td>
+        <td><b>${p ? escapeHtml(p.nameEn) : escapeHtml(m.productId)}</b></td>
+        <td><span class="chip-btn">${escapeHtml(m.type)}</span></td>
+        <td style="font-weight:bold; color:${m.qty >= 0 ? '#10b981' : '#ef4444'}">
+          ${m.qty > 0 ? '+' : ''}${m.qty}
+        </td>
+        <td>${escapeHtml(m.note || '')}</td>
+      </tr>
+    `;
+  }).join('');
 }
 
 // --------------------------------------------------------------------------
@@ -2799,26 +3046,34 @@ async function loadStockMoves() {
 async function loadPurchases() {
   if (!IS_MASTER_MODE) return;
   try {
-    const list = await api('GET', '/api/purchases') || [];
-    if (!list.length) {
-      $('purchasesTableBody').innerHTML = `<tr><td colspan="6" class="center muted-text" style="padding:16px;">No procurement entries recorded yet</td></tr>`;
-      return;
-    }
-    $('purchasesTableBody').innerHTML = list.map(p => `
-      <tr>
-        <td>${p.date}</td>
-        <td><b>${p.item}</b><br><small style="color:#64748b;">${p.note || ''}</small></td>
-        <td>${p.qty} ${p.unit}</td>
-        <td><b>${formatINR(p.cost)}</b></td>
-        <td>${p.supplier || '-'}</td>
-        <td>
-          <button class="del-btn" onclick="deletePurchase('${p.id}')">✕</button>
-        </td>
-      </tr>
-    `).join('');
+    PURCHASES_DATA = (await api('GET', '/api/purchases')) || [];
+    renderPurchasesTableDirect(PURCHASES_DATA);
   } catch (err) {
     console.error('Purchases load failed:', err);
   }
+}
+
+function renderPurchasesTableDirect(list) {
+  const tbody = $('purchasesTableBody');
+  if (!tbody) return;
+  updateSortIcons('thSort_pu_', TABLE_SORT_STATE.purchases.key, TABLE_SORT_STATE.purchases.dir);
+
+  if (!list || !list.length) {
+    tbody.innerHTML = `<tr><td colspan="6" class="center muted-text" style="padding:16px;">No procurement entries recorded yet</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(p => `
+    <tr>
+      <td>${p.date}</td>
+      <td><b>${escapeHtml(p.item)}</b><br><small style="color:#64748b;">${escapeHtml(p.note || '')}</small></td>
+      <td>${p.qty} ${escapeHtml(p.unit)}</td>
+      <td><b>${formatINR(p.cost)}</b></td>
+      <td>${escapeHtml(p.supplier || '-')}</td>
+      <td>
+        <button class="del-btn" onclick="deletePurchase('${p.id}')">✕</button>
+      </td>
+    </tr>
+  `).join('');
 }
 
 async function savePurchase() {
@@ -2863,25 +3118,33 @@ async function deletePurchase(id) {
 async function loadExpenses() {
   if (!IS_MASTER_MODE) return;
   try {
-    const list = await api('GET', '/api/expenses') || [];
-    if (!list.length) {
-      $('expensesTableBody').innerHTML = `<tr><td colspan="5" class="center muted-text" style="padding:16px;">No operational overheads recorded yet</td></tr>`;
-      return;
-    }
-    $('expensesTableBody').innerHTML = list.map(e => `
-      <tr>
-        <td>${e.date}</td>
-        <td><b>${e.head}</b></td>
-        <td><b>${formatINR(e.amount)}</b></td>
-        <td>${e.note || '-'}</td>
-        <td>
-          <button class="del-btn" onclick="deleteExpense('${e.id}')">✕</button>
-        </td>
-      </tr>
-    `).join('');
+    EXPENSES_DATA = (await api('GET', '/api/expenses')) || [];
+    renderExpensesTableDirect(EXPENSES_DATA);
   } catch (err) {
     console.error('Expenses load failed:', err);
   }
+}
+
+function renderExpensesTableDirect(list) {
+  const tbody = $('expensesTableBody');
+  if (!tbody) return;
+  updateSortIcons('thSort_ex_', TABLE_SORT_STATE.expenses.key, TABLE_SORT_STATE.expenses.dir);
+
+  if (!list || !list.length) {
+    tbody.innerHTML = `<tr><td colspan="5" class="center muted-text" style="padding:16px;">No operational overheads recorded yet</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(e => `
+    <tr>
+      <td>${e.date}</td>
+      <td><b>${escapeHtml(e.head)}</b></td>
+      <td><b>${formatINR(e.amount)}</b></td>
+      <td>${escapeHtml(e.note || '-')}</td>
+      <td>
+        <button class="del-btn" onclick="deleteExpense('${e.id}')">✕</button>
+      </td>
+    </tr>
+  `).join('');
 }
 
 async function saveExpense() {
@@ -2931,13 +3194,31 @@ async function loadBills() {
     if (to) q.push(`to=${to}`);
 
     ALL_BILLS = (await api('GET', '/api/bills' + (q.length ? '?' + q.join('&') : ''))) || [];
-    const tbody = $('billsTableBody');
-    if (!ALL_BILLS.length) {
-      tbody.innerHTML = `<tr><td colspan="9" class="center muted-text" style="padding:24px;">No invoices found for the selected period</td></tr>`;
-      return;
-    }
+    // Ensure default ordering is by date DESC, then created_at DESC
+    ALL_BILLS.sort((a, b) => {
+      const dComp = (b.date || '').localeCompare(a.date || '');
+      if (dComp !== 0) return dComp;
+      return (b.createdAt || '').localeCompare(a.createdAt || '');
+    });
+    TABLE_SORT_STATE.bills.key = 'date';
+    TABLE_SORT_STATE.bills.dir = 'desc';
+    renderBillsTableDirect(ALL_BILLS);
+  } catch (err) {
+    console.error('Bills load failed:', err);
+  }
+}
 
-    tbody.innerHTML = ALL_BILLS.map(b => {
+function renderBillsTableDirect(list) {
+  const tbody = $('billsTableBody');
+  if (!tbody) return;
+  updateSortIcons('thSort_bill_', TABLE_SORT_STATE.bills.key, TABLE_SORT_STATE.bills.dir);
+
+  if (!list || !list.length) {
+    tbody.innerHTML = `<tr><td colspan="9" class="center muted-text" style="padding:24px;">No invoices found for the selected period</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(b => {
       let payBadge = b.payMode || 'Cash';
       if (b.payMode === 'Split') {
         const c = b.cashPaid != null ? formatINR(b.cashPaid) : '₹0';
@@ -2974,9 +3255,6 @@ async function loadBills() {
         </td>
       </tr>
     `}).join('');
-  } catch (err) {
-    console.error('Bills load failed:', err);
-  }
 }
 
 let CURRENT_BILLS_VIEW = 'bills';
@@ -3041,14 +3319,32 @@ async function loadReturns() {
     if (from) q.push(`from=${from}`);
     if (to) q.push(`to=${to}`);
 
-    const returns = (await api('GET', '/api/returns' + (q.length ? '?' + q.join('&') : ''))) || [];
-    const tbody = $('returnsTableBody');
-    if (!returns.length) {
-      tbody.innerHTML = `<tr><td colspan="9" class="center muted-text" style="padding:24px;">No returns or credit notes found for the selected period</td></tr>`;
-      return;
-    }
+    RETURNS_DATA = (await api('GET', '/api/returns' + (q.length ? '?' + q.join('&') : ''))) || [];
+    // Default order by date DESC
+    RETURNS_DATA.sort((a, b) => {
+      const dComp = (b.date || '').localeCompare(a.date || '');
+      if (dComp !== 0) return dComp;
+      return (b.createdAt || '').localeCompare(a.createdAt || '');
+    });
+    TABLE_SORT_STATE.returns.key = 'date';
+    TABLE_SORT_STATE.returns.dir = 'desc';
+    renderReturnsTableDirect(RETURNS_DATA);
+  } catch (err) {
+    console.error('Returns load failed:', err);
+  }
+}
 
-    tbody.innerHTML = returns.map(r => {
+function renderReturnsTableDirect(list) {
+  const tbody = $('returnsTableBody');
+  if (!tbody) return;
+  updateSortIcons('thSort_ret_', TABLE_SORT_STATE.returns.key, TABLE_SORT_STATE.returns.dir);
+
+  if (!list || !list.length) {
+    tbody.innerHTML = `<tr><td colspan="9" class="center muted-text" style="padding:24px;">No returns or credit notes found for the selected period</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(r => {
       let modeBadge = `<span class="chip-btn" style="background:#f0fdf4; color:#15803d; font-weight:700;">💵 ${r.refundMode}</span>`;
       if (r.refundMode === 'UPI') {
         modeBadge = `<span class="chip-btn" style="background:#e0f2fe; color:#0369a1; font-weight:700;">📱 UPI</span>`;
@@ -3083,9 +3379,6 @@ async function loadReturns() {
       </tr>
       `;
     }).join('');
-  } catch (err) {
-    console.error('Returns load failed:', err);
-  }
 }
 
 async function openReturnBillDetail(billId) {
@@ -3747,6 +4040,20 @@ function populateSettingsForm() {
   if ($('setSecPrinterTarget')) $('setSecPrinterTarget').value = s.secPrinterTarget || '';
   if ($('setSecPrinterIP')) $('setSecPrinterIP').value = (s.secPrinterInterface === 'network' ? s.secPrinterTarget : '') || '';
 
+  // Store Branding Logos
+  const primaryLogo = (s && s.logoPrimary) || '/assets/vfpcl-logo.jpg';
+  const secondaryLogo = (s && s.logoSecondary) || '';
+  if ($('previewLogoPrimary')) $('previewLogoPrimary').src = primaryLogo;
+  if ($('previewLogoSecondary')) {
+    if (secondaryLogo) {
+      $('previewLogoSecondary').src = secondaryLogo;
+      $('previewLogoSecondary').style.display = 'block';
+    } else {
+      $('previewLogoSecondary').src = '';
+      $('previewLogoSecondary').style.display = 'none';
+    }
+  }
+
   togglePrinterInterfaceUI();
   toggleSecPrinterUI();
   loadAutoStartupStatus();
@@ -3818,6 +4125,59 @@ function generateRandomPin() {
   }
 }
 
+// Store Logo Upload & Reset Handlers
+function handleLogoUpload(input, type) {
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+  if (!file.type.startsWith('image/')) {
+    showToast('⚠️ Please select a valid image file (PNG, JPG, WebP, SVG)', 'warning', 3500);
+    return;
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    showToast('⚠️ Image size exceeds 2MB. Please select a smaller logo.', 'warning', 3500);
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const dataUrl = e.target.result;
+    if (type === 'primary') {
+      if ($('previewLogoPrimary')) {
+        $('previewLogoPrimary').src = dataUrl;
+        $('previewLogoPrimary').style.display = 'block';
+      }
+      SETTINGS.logoPrimary = dataUrl;
+      showToast('✅ Primary logo uploaded! Click Save Business Profile to apply.', 'success', 3000);
+    } else if (type === 'secondary') {
+      if ($('previewLogoSecondary')) {
+        $('previewLogoSecondary').src = dataUrl;
+        $('previewLogoSecondary').style.display = 'block';
+      }
+      SETTINGS.logoSecondary = dataUrl;
+      showToast('✅ Secondary brand logo uploaded! Click Save Business Profile to apply.', 'success', 3000);
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function resetLogo(type) {
+  if (type === 'primary') {
+    SETTINGS.logoPrimary = '/assets/vfpcl-logo.jpg';
+    if ($('previewLogoPrimary')) {
+      $('previewLogoPrimary').src = '/assets/vfpcl-logo.jpg';
+      $('previewLogoPrimary').style.display = 'block';
+    }
+    showToast('Primary logo reset to default. Click Save to apply.', 'info', 3000);
+  } else if (type === 'secondary') {
+    SETTINGS.logoSecondary = '';
+    if ($('previewLogoSecondary')) {
+      $('previewLogoSecondary').src = '';
+      $('previewLogoSecondary').style.display = 'none';
+    }
+    showToast('Secondary brand logo removed (Single Logo mode). Click Save to apply.', 'info', 3000);
+  }
+}
+
 async function saveSettingsForm() {
   const masterPin = ($('setMasterPin') ? $('setMasterPin').value.trim() : '') || (SETTINGS.masterPin || '1234');
   const printerInterface = $('setPrinterInterface') ? $('setPrinterInterface').value : (SETTINGS.printerInterface || 'browser');
@@ -3850,6 +4210,8 @@ async function saveSettingsForm() {
     financialYear: $('setFY').value.trim(),
     footerNoteEn: $('setFooterEn').value.trim(),
     footerNoteTa: sanitizeTamilFooter($('setFooterTa').value),
+    logoPrimary: (SETTINGS && SETTINGS.logoPrimary) || '/assets/vfpcl-logo.jpg',
+    logoSecondary: (SETTINGS && SETTINGS.logoSecondary) || '',
     defaultPrinter: $('setPaperSize') ? $('setPaperSize').value : (SETTINGS.paperSize || 'a4'),
     gstDefaultOn: $('setDefaultGSTMode').value === 'true',
     masterPin: masterPin,

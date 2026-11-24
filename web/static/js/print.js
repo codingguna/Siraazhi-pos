@@ -24,6 +24,17 @@
 const SIRAAZHI_LOGO_BASE64 = '/assets/siraazhi-logo.jpg';
 
 const VFPCL_LOGO_BASE64 = '/assets/vfpcl-logo.jpg';
+
+function getStoreLogos(s) {
+  let primary = (s && s.logoPrimary) || VFPCL_LOGO_BASE64;
+  let secondary = (s && s.logoSecondary) || '';
+  if (s && s.logoPrimary && !s.logoSecondary) {
+    secondary = '';
+  } else if (!s || (!s.logoPrimary && !s.logoSecondary)) {
+    secondary = SIRAAZHI_LOGO_BASE64;
+  }
+  return { primary, secondary };
+}
 const PrintEngine = {
   cleanBrandTa(s) {
     const val = (s && s.brandTa) || '';
@@ -133,10 +144,16 @@ const PrintEngine = {
 
     return `
       <div class="receipt-80mm">
-        <div class="receipt-logo-container center" style="margin-bottom:6px;">
-          <img src="${VFPCL_LOGO_BASE64}" alt="VFPCL Logo" class="receipt-logo vfpcl-receipt-logo" style="height:44px; width:auto; max-width:48px; object-fit:contain; vertical-align:middle; margin-right:8px;" />
-          <img src="${SIRAAZHI_LOGO_BASE64}" alt="Siraazhi Logo" class="receipt-logo siraazhi-receipt-logo" style="height:44px; width:auto; max-width:48px; object-fit:contain; vertical-align:middle;" />
-        </div>
+        ` +
+        (() => {
+          const logos = getStoreLogos(s);
+          if (!logos.primary && !logos.secondary) return '';
+          return `<div class="receipt-logo-container center" style="margin-bottom:6px; display:flex; justify-content:center; align-items:center; gap:8px;">
+            ${logos.primary ? `<img src="${logos.primary}" alt="Logo" class="receipt-logo primary-receipt-logo" style="height:44px; width:auto; max-width:48px; object-fit:contain;" />` : ''}
+            ${logos.secondary ? `<img src="${logos.secondary}" alt="Secondary Logo" class="receipt-logo secondary-receipt-logo" style="height:44px; width:auto; max-width:48px; object-fit:contain;" />` : ''}
+          </div>`;
+        })() +
+        `
         <div class="center">
           <div class="header-title">${s.companyName || 'VANUR FARMER PRODUCER COMPANY LTD'}</div>
           <div class="header-title brand-title" style="font-size:16px; color:#15803d; font-weight:800; margin-top:2px;">${s.brandEn || 'Siraazhi'} (${this.cleanBrandTa(s)})</div>
@@ -458,10 +475,15 @@ const PrintEngine = {
               <div><b>Address:</b> ${cust.address || 'Office'}</div>
               ${cust.gstin ? `<div><b>GSTIN:</b> ${cust.gstin}</div>` : ''}
             </div>
-            <div class="meta-logo-center">
-              <img src="${VFPCL_LOGO_BASE64}" alt="VFPCL Logo" class="a4-center-logo vfpcl-logo" title="Vanur Farmer Producer Company Limited">
-              <img src="${SIRAAZHI_LOGO_BASE64}" alt="Siraazhi Logo" class="a4-center-logo siraazhi-logo" title="Siraazhi Brand">
-            </div>
+            ` +
+            (() => {
+              const logos = getStoreLogos(s);
+              return `<div class="meta-logo-center" style="display:flex; justify-content:center; align-items:center; gap:12px; text-align:center;">
+                ${logos.primary ? `<img src="${logos.primary}" alt="Logo" class="a4-center-logo" style="max-height:56px; max-width:56px; object-fit:contain;" />` : ''}
+                ${logos.secondary ? `<img src="${logos.secondary}" alt="Brand Logo" class="a4-center-logo" style="max-height:56px; max-width:56px; object-fit:contain;" />` : ''}
+              </div>`;
+            })() +
+            `
             <div class="meta-invoice-info">
               <div><b>Bill No:</b> ${bill.billNo || ''}</div>
               <div><b>Date:</b> ${bill.date || ''}</div>

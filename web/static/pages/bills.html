@@ -30,14 +30,14 @@
           <table class="data-table" id="billsTable">
             <thead>
               <tr>
-                <th>Bill No</th>
-                <th>Date</th>
-                <th>Customer</th>
-                <th>Type</th>
-                <th>Subtotal</th>
-                <th>Tax</th>
-                <th>Grand Total (₹)</th>
-                <th>Pay Mode</th>
+                <th class="sortable-th" onclick="sortBillsTable('billNo')">Bill No <span class="sort-icon" id="thSort_bill_billNo">↕</span></th>
+                <th class="sortable-th" onclick="sortBillsTable('date')">Date <span class="sort-icon" id="thSort_bill_date">▼</span></th>
+                <th class="sortable-th" onclick="sortBillsTable('customer')">Customer <span class="sort-icon" id="thSort_bill_customer">↕</span></th>
+                <th class="sortable-th" onclick="sortBillsTable('type')">Type <span class="sort-icon" id="thSort_bill_type">↕</span></th>
+                <th class="sortable-th" onclick="sortBillsTable('subtotal')">Subtotal <span class="sort-icon" id="thSort_bill_subtotal">↕</span></th>
+                <th class="sortable-th" onclick="sortBillsTable('tax')">Tax <span class="sort-icon" id="thSort_bill_tax">↕</span></th>
+                <th class="sortable-th" onclick="sortBillsTable('grandTotal')">Grand Total (₹) <span class="sort-icon" id="thSort_bill_grandTotal">↕</span></th>
+                <th class="sortable-th" onclick="sortBillsTable('payMode')">Pay Mode <span class="sort-icon" id="thSort_bill_payMode">↕</span></th>
                 <th>Reprint & Actions</th>
               </tr>
             </thead>
@@ -50,14 +50,14 @@
           <table class="data-table" id="returnsTable">
             <thead>
               <tr>
-                <th>Credit Note No</th>
-                <th>Date</th>
-                <th>Against Bill</th>
-                <th>Customer</th>
+                <th class="sortable-th" onclick="sortReturnsTable('returnNo')">Credit Note No <span class="sort-icon" id="thSort_ret_returnNo">↕</span></th>
+                <th class="sortable-th" onclick="sortReturnsTable('date')">Date <span class="sort-icon" id="thSort_ret_date">▼</span></th>
+                <th class="sortable-th" onclick="sortReturnsTable('billNo')">Against Bill <span class="sort-icon" id="thSort_ret_billNo">↕</span></th>
+                <th class="sortable-th" onclick="sortReturnsTable('customer')">Customer <span class="sort-icon" id="thSort_ret_customer">↕</span></th>
                 <th>Items Returned</th>
-                <th>Tax Adjust (₹)</th>
-                <th>Refund Total (₹)</th>
-                <th>Refund Mode</th>
+                <th class="sortable-th" onclick="sortReturnsTable('taxAmt')">Tax Adjust (₹) <span class="sort-icon" id="thSort_ret_taxAmt">↕</span></th>
+                <th class="sortable-th" onclick="sortReturnsTable('refundTotal')">Refund Total (₹) <span class="sort-icon" id="thSort_ret_refundTotal">↕</span></th>
+                <th class="sortable-th" onclick="sortReturnsTable('refundMode')">Refund Mode <span class="sort-icon" id="thSort_ret_refundMode">↕</span></th>
                 <th>Print & Actions</th>
               </tr>
             </thead>

@@ -1006,7 +1006,7 @@ func GetBills(from, to string) ([]Bill, error) {
 	if len(conds) > 0 {
 		query += " WHERE " + strings.Join(conds, " AND ")
 	}
-	query += " ORDER BY created_at DESC"
+	query += " ORDER BY date DESC, created_at DESC"
 
 	rows, err := DB.Query(query, args...)
 	if err != nil {
@@ -1326,7 +1326,7 @@ func GetReturns(from, to string) ([]Return, error) {
 	if len(conds) > 0 {
 		query += " WHERE " + strings.Join(conds, " AND ")
 	}
-	query += " ORDER BY created_at DESC"
+	query += " ORDER BY date DESC, created_at DESC"
 
 	rows, err := DB.Query(query, args...)
 	if err != nil {

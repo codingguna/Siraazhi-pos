@@ -38,13 +38,13 @@
           <table class="data-table" id="customersTable">
             <thead>
               <tr>
-                <th>Customer Name</th>
-                <th>Mobile Number</th>
-                <th>Type / GSTIN</th>
-                <th>City / Address</th>
-                <th class="center">Orders</th>
-                <th class="right">Total Spent (₹)</th>
-                <th class="right">Ledger Balance (₹)</th>
+                <th class="sortable-th" onclick="sortCustomersTable('name')">Customer Name <span class="sort-icon" id="thSort_cust_name">↕</span></th>
+                <th class="sortable-th" onclick="sortCustomersTable('phone')">Mobile Number <span class="sort-icon" id="thSort_cust_phone">↕</span></th>
+                <th class="sortable-th" onclick="sortCustomersTable('type')">Type / GSTIN <span class="sort-icon" id="thSort_cust_type">↕</span></th>
+                <th class="sortable-th" onclick="sortCustomersTable('address')">City / Address <span class="sort-icon" id="thSort_cust_address">↕</span></th>
+                <th class="center sortable-th" onclick="sortCustomersTable('billsCount')">Orders <span class="sort-icon" id="thSort_cust_billsCount">↕</span></th>
+                <th class="right sortable-th" onclick="sortCustomersTable('totalSpent')">Total Spent (₹) <span class="sort-icon" id="thSort_cust_totalSpent">↕</span></th>
+                <th class="right sortable-th" onclick="sortCustomersTable('balance')">Ledger Balance (₹) <span class="sort-icon" id="thSort_cust_balance">↕</span></th>
                 <th class="center" style="min-width:180px;">Actions</th>
               </tr>
             </thead>

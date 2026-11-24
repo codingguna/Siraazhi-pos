@@ -20,15 +20,15 @@
           <table class="data-table" id="inventoryTable">
             <thead>
               <tr>
-                <th>Product Name</th>
-                <th>Category</th>
-                <th>HSN</th>
-                <th>Barcode</th>
-                <th>GST %</th>
-                <th>MRP (₹)</th>
-                <th>Selling Rate (₹)</th>
-                <th>Stock</th>
-                <th>Stock Value</th>
+                <th class="sortable-th" onclick="sortInventoryTable('nameEn')">Product Name <span class="sort-icon" id="thSort_inv_nameEn">↕</span></th>
+                <th class="sortable-th" onclick="sortInventoryTable('category')">Category <span class="sort-icon" id="thSort_inv_category">↕</span></th>
+                <th class="sortable-th" onclick="sortInventoryTable('hsn')">HSN <span class="sort-icon" id="thSort_inv_hsn">↕</span></th>
+                <th class="sortable-th" onclick="sortInventoryTable('barcode')">Barcode <span class="sort-icon" id="thSort_inv_barcode">↕</span></th>
+                <th class="sortable-th" onclick="sortInventoryTable('gstPct')">GST % <span class="sort-icon" id="thSort_inv_gstPct">↕</span></th>
+                <th class="sortable-th" onclick="sortInventoryTable('mrp')">MRP (₹) <span class="sort-icon" id="thSort_inv_mrp">↕</span></th>
+                <th class="sortable-th" onclick="sortInventoryTable('price')">Selling Rate (₹) <span class="sort-icon" id="thSort_inv_price">↕</span></th>
+                <th class="sortable-th" onclick="sortInventoryTable('stock')">Stock <span class="sort-icon" id="thSort_inv_stock">↕</span></th>
+                <th class="sortable-th" onclick="sortInventoryTable('stockValue')">Stock Value <span class="sort-icon" id="thSort_inv_stockValue">↕</span></th>
                 <th>Actions</th>
               </tr>
             </thead>

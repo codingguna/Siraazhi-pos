@@ -2109,3 +2109,36 @@ body.client-staff-mode .status-indicator {
   }
 }
 
+
+/* Sortable Table Headers */
+.data-table th.sortable-th {
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.data-table th.sortable-th:hover {
+  background-color: #e2e8f0;
+  color: #0f172a;
+}
+
+.data-table th.sortable-th .sort-icon {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 11px;
+  color: #94a3b8;
+  vertical-align: middle;
+  transition: color 0.15s ease;
+}
+
+.data-table th.sortable-th:hover .sort-icon {
+  color: #475569;
+}
+
+.data-table th.sortable-th.sort-asc .sort-icon,
+.data-table th.sortable-th.sort-desc .sort-icon {
+  color: #0284c7;
+  font-weight: bold;
+}

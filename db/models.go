@@ -46,6 +46,10 @@ type Settings struct {
 	DefaultPrinter string   `json:"defaultPrinter"` // "80mm", "58mm", "a4", "a5"
 	MasterPin      string   `json:"masterPin"`      // Resettable Master Admin PIN (default "1234")
 
+	// Store Branding Logos (Base64 data URL or relative URL path)
+	LogoPrimary   string `json:"logoPrimary"`   // Primary Company Logo (Single default)
+	LogoSecondary string `json:"logoSecondary"` // Optional Secondary Brand Logo
+
 	// Hardware Printer Configuration (Direct Zero-Dialog Printing & Multi-Printer)
 	PrinterInterface          string `json:"printerInterface"`    // "spooler" (Windows USB/driver), "network" (LAN TCP/IP), "browser" (manual dialog)
 	PrinterTarget             string `json:"printerTarget"`       // Windows printer name (e.g. "POS-80") or IP ("192.168.1.150")
