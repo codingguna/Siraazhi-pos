@@ -379,14 +379,15 @@ func seedDefaults() error {
 	}
 
 	// Seed meta sequence
-	var seqCount int
-	if err := DB.QueryRow("SELECT COUNT(*) FROM meta WHERE key = 'bill_seq'").Scan(&seqCount); err != nil {
-		return err
-	}
-	if seqCount == 0 {
-		_, err := DB.Exec("INSERT INTO meta (key, val) VALUES ('bill_seq', '1')")
-		if err != nil {
+	for _, metaKey := range []string{"bill_seq", "return_seq"} {
+		var seqCount int
+		if err := DB.QueryRow("SELECT COUNT(*) FROM meta WHERE key = ?", metaKey).Scan(&seqCount); err != nil {
 			return err
+		}
+		if seqCount == 0 {
+			if _, err := DB.Exec("INSERT INTO meta (key, val) VALUES (?, '1')", metaKey); err != nil {
+				return err
+			}
 		}
 	}
 
@@ -636,7 +637,7 @@ func NextBillSeq(prefix, fy string) (string, error) {
 	}
 
 	billNo := fmt.Sprintf("%s/%s/%04d", prefix, fy, currentSeq)
-	_, err = tx.Exec("UPDATE meta SET val = ? WHERE key = 'bill_seq'", fmt.Sprintf("%d", currentSeq+1))
+	_, err = tx.Exec("INSERT OR REPLACE INTO meta (key, val) VALUES ('bill_seq', ?)", fmt.Sprintf("%d", currentSeq+1))
 	if err != nil {
 		return "", err
 	}
@@ -1135,7 +1136,7 @@ func NextReturnSeq(prefix, fy string) (string, error) {
 	}
 
 	retNo := fmt.Sprintf("%s/%s/%04d", prefix, fy, currentSeq)
-	_, err = tx.Exec("UPDATE meta SET val = ? WHERE key = 'return_seq'", fmt.Sprintf("%d", currentSeq+1))
+	_, err = tx.Exec("INSERT OR REPLACE INTO meta (key, val) VALUES ('return_seq', ?)", fmt.Sprintf("%d", currentSeq+1))
 	if err != nil {
 		return "", err
 	}

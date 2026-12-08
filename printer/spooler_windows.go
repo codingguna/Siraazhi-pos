@@ -28,13 +28,19 @@
 package printer
 
 import (
+	"bytes"
+	"encoding/base64"
 	"fmt"
+	"image"
+	_ "image/jpeg"
+	_ "image/png"
 	"strings"
 	"syscall"
 	"time"
 	"unsafe"
 
 	"siraazhi-pos/db"
+	"siraazhi-pos/web"
 )
 
 var (
@@ -69,6 +75,8 @@ var (
 	procMoveToEx         = modgdi32.NewProc("MoveToEx")
 	procLineTo           = modgdi32.NewProc("LineTo")
 	procRectangle        = modgdi32.NewProc("Rectangle")
+	procStretchDIBits    = modgdi32.NewProc("StretchDIBits")
+	procSetStretchBltMode = modgdi32.NewProc("SetStretchBltMode")
 
 	moduser32     = syscall.NewLazyDLL("user32.dll")
 	procDrawTextW = moduser32.NewProc("DrawTextW")
@@ -1125,16 +1133,19 @@ func drawSingleInvoiceA4GDI(hdc uintptr, bill *db.Bill, s *db.Settings, startYmm
 	drawLine(left, curY, right, curY, hPenThick)
 	curY += scaleY(3 * vMult)
 
-	// 2. Billed To Details Grid
-	bH := scaleY(20 * vMult)
+	// 2. Billed To Details Grid (Left: Customer, Center: Logos, Right: Invoice Info)
+	bH := scaleY(22 * vMult)
 	drawRect(left, curY, right, curY+bH, hPenBorder, hBrushWhite)
-	drawText("BILLED TO (CUSTOMER):", left+scaleX(4), curY+scaleY(1.5*vMult), left+scaleX(100), curY+scaleY(5*vMult), fDecl, colorMuted, DT_LEFT|DT_NOPREFIX)
-	drawText(custName, left+scaleX(4), curY+scaleY(5.5*vMult), left+scaleX(100), curY+scaleY(10*vMult), fTitle, colorBlack, DT_LEFT|DT_NOPREFIX)
-	drawText("Mobile: "+custPhone, left+scaleX(4), curY+scaleY(10.5*vMult), left+scaleX(100), curY+scaleY(14.5*vMult), fSub, colorBlack, DT_LEFT|DT_NOPREFIX)
-	drawText("Address: "+custAddr, left+scaleX(4), curY+scaleY(14.5*vMult), left+scaleX(100), curY+scaleY(18.5*vMult), fSub, colorDarkGray, DT_LEFT|DT_NOPREFIX)
+	drawText("BILLED TO (CUSTOMER):", left+scaleX(4), curY+scaleY(1.5*vMult), left+scaleX(76), curY+scaleY(5*vMult), fDecl, colorMuted, DT_LEFT|DT_NOPREFIX)
+	drawText(custName, left+scaleX(4), curY+scaleY(5.5*vMult), left+scaleX(76), curY+scaleY(10.5*vMult), fTitle, colorBlack, DT_LEFT|DT_NOPREFIX)
+	drawText("Mobile: "+custPhone, left+scaleX(4), curY+scaleY(11*vMult), left+scaleX(76), curY+scaleY(15*vMult), fSub, colorBlack, DT_LEFT|DT_NOPREFIX)
+	drawText("Address: "+custAddr, left+scaleX(4), curY+scaleY(15.5*vMult), left+scaleX(76), curY+scaleY(20*vMult), fSub, colorDarkGray, DT_LEFT|DT_NOPREFIX)
 
-	drawText(custType, left+scaleX(105), curY+scaleY(5.5*vMult), right-scaleX(4), curY+scaleY(10*vMult), fSubBold, colorBlack, DT_LEFT|DT_NOPREFIX)
-	drawText("Place of Supply: "+placeOfSupply, left+scaleX(105), curY+scaleY(10.5*vMult), right-scaleX(4), curY+scaleY(14.5*vMult), fSub, colorBlack, DT_LEFT|DT_NOPREFIX)
+	// Centered Store Logo(s)
+	drawStoreLogosGDI(hdc, s, left+scaleX(76), curY+scaleY(2*vMult), scaleX(38), scaleY(18*vMult))
+
+	drawText(custType, right-scaleX(74), curY+scaleY(5.5*vMult), right-scaleX(4), curY+scaleY(10*vMult), fSubBold, colorBlack, DT_RIGHT|DT_NOPREFIX)
+	drawText("Place of Supply: "+placeOfSupply, right-scaleX(74), curY+scaleY(10.5*vMult), right-scaleX(4), curY+scaleY(15*vMult), fSub, colorBlack, DT_RIGHT|DT_NOPREFIX)
 	curY += bH + scaleY(3*vMult)
 
 	// 3. Items Table
@@ -1715,4 +1726,169 @@ func IsThermalPOSPrinter(name string) bool {
 		return false
 	}
 	return true
+}
+
+type bitmapInfoHeader struct {
+	biSize          uint32
+	biWidth         int32
+	biHeight        int32
+	biPlanes        uint16
+	biBitCount      uint16
+	biCompression   uint32
+	biSizeImage     uint32
+	biXPelsPerMeter int32
+	biYPelsPerMeter int32
+	biClrUsed       uint32
+	biClrImportant  uint32
+}
+
+func decodeLogoImage(src string) image.Image {
+	src = strings.TrimSpace(src)
+	if src == "" {
+		return nil
+	}
+	var raw []byte
+	if strings.HasPrefix(src, "data:image/") {
+		idx := strings.Index(src, ",")
+		if idx == -1 {
+			return nil
+		}
+		decoded, err := base64.StdEncoding.DecodeString(src[idx+1:])
+		if err != nil {
+			return nil
+		}
+		raw = decoded
+	} else {
+		rel := strings.TrimPrefix(src, "/")
+		data, err := web.ReadStaticAsset(rel)
+		if err != nil {
+			return nil
+		}
+		raw = data
+	}
+	img, _, err := image.Decode(bytes.NewReader(raw))
+	if err != nil {
+		return nil
+	}
+	return img
+}
+
+func drawImageGDI(hdc uintptr, img image.Image, dstX, dstY, dstW, dstH int32) {
+	if img == nil || dstW <= 0 || dstH <= 0 {
+		return
+	}
+	bounds := img.Bounds()
+	w := bounds.Dx()
+	h := bounds.Dy()
+	if w <= 0 || h <= 0 {
+		return
+	}
+
+	// Convert to 32-bit BGRA composited over white background (top-down DIB: negative height)
+	pixels := make([]byte, w*h*4)
+	pos := 0
+	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+		for x := bounds.Min.X; x < bounds.Max.X; x++ {
+			r, g, b, a := img.At(x, y).RGBA()
+			alpha := float64(a) / 65535.0
+			inv := 1.0 - alpha
+			rr := uint8((float64(r>>8) * alpha) + (255.0 * inv))
+			gg := uint8((float64(g>>8) * alpha) + (255.0 * inv))
+			bb := uint8((float64(b>>8) * alpha) + (255.0 * inv))
+			pixels[pos] = bb
+			pixels[pos+1] = gg
+			pixels[pos+2] = rr
+			pixels[pos+3] = 255
+			pos += 4
+		}
+	}
+
+	bmi := bitmapInfoHeader{
+		biSize:        uint32(unsafe.Sizeof(bitmapInfoHeader{})),
+		biWidth:       int32(w),
+		biHeight:      -int32(h),
+		biPlanes:      1,
+		biBitCount:    32,
+		biCompression: 0, // BI_RGB
+	}
+
+	const halftone = 4
+	const dibRGBColors = 0
+	const srcCopy = 0x00CC0020
+	procSetStretchBltMode.Call(hdc, uintptr(halftone))
+	procStretchDIBits.Call(
+		hdc,
+		uintptr(dstX), uintptr(dstY), uintptr(dstW), uintptr(dstH),
+		0, 0, uintptr(w), uintptr(h),
+		uintptr(unsafe.Pointer(&pixels[0])),
+		uintptr(unsafe.Pointer(&bmi)),
+		uintptr(dibRGBColors),
+		uintptr(srcCopy),
+	)
+}
+
+func drawStoreLogosGDI(hdc uintptr, s *db.Settings, boxX, boxY, boxW, boxH int32) {
+	primarySrc := "/assets/vfpcl-logo.jpg"
+	secondarySrc := ""
+	if s != nil {
+		if s.LogoPrimary != "" {
+			primarySrc = s.LogoPrimary
+			secondarySrc = s.LogoSecondary
+		} else if s.LogoSecondary != "" {
+			secondarySrc = s.LogoSecondary
+		} else {
+			secondarySrc = "/assets/siraazhi-logo.jpg"
+		}
+	} else {
+		secondarySrc = "/assets/siraazhi-logo.jpg"
+	}
+
+	var imgs []image.Image
+	if img1 := decodeLogoImage(primarySrc); img1 != nil {
+		imgs = append(imgs, img1)
+	}
+	if img2 := decodeLogoImage(secondarySrc); img2 != nil {
+		imgs = append(imgs, img2)
+	}
+	if len(imgs) == 0 {
+		return
+	}
+
+	gap := boxW / 12
+	if gap < 4 {
+		gap = 4
+	}
+	maxLogoH := boxH
+	maxLogoW := boxW
+	if len(imgs) == 2 {
+		maxLogoW = (boxW - gap) / 2
+	}
+
+	// Calculate aspect-fit dimensions for each logo
+	type rectDim struct{ w, h int32 }
+	dims := make([]rectDim, len(imgs))
+	totalW := int32(0)
+	for i, im := range imgs {
+		b := im.Bounds()
+		iw, ih := float64(b.Dx()), float64(b.Dy())
+		scale := float64(maxLogoW) / iw
+		if sH := float64(maxLogoH) / ih; sH < scale {
+			scale = sH
+		}
+		dw := int32(iw * scale)
+		dh := int32(ih * scale)
+		dims[i] = rectDim{w: dw, h: dh}
+		totalW += dw
+	}
+	if len(imgs) == 2 {
+		totalW += gap
+	}
+
+	curX := boxX + (boxW-totalW)/2
+	for i, im := range imgs {
+		d := dims[i]
+		curY := boxY + (boxH-d.h)/2
+		drawImageGDI(hdc, im, curX, curY, d.w, d.h)
+		curX += d.w + gap
+	}
 }

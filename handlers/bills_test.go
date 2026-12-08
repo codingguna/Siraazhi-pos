@@ -770,4 +770,62 @@ func TestCustomerLedgerAndPayments(t *testing.T) {
 	}
 }
 
+func TestReturnDiscountProration(t *testing.T) {
+	tmpDir := setupTestDBForHandlers(t)
+	defer os.RemoveAll(tmpDir)
+
+	// Create a bill with 2 items totaling 500, with 50 discount (10% discount -> net 450)
+	billReq := map[string]interface{}{
+		"date": "2026-12-08",
+		"customer": map[string]interface{}{
+			"name":  "Discount Return Customer",
+			"phone": "9840011223",
+			"state": "Tamil Nadu",
+		},
+		"items": []map[string]interface{}{
+			{"productId": "coco500", "nameEn": "Coconut Oil 500ml", "qty": 2, "price": 150.0, "gstPct": 5.0},
+			{"productId": "gnut1000", "nameEn": "Groundnut Oil 1L", "qty": 1, "price": 200.0, "gstPct": 5.0},
+		},
+		"discount": 50.0,
+		"gstOn":    true,
+		"payMode":  "Cash",
+	}
+	bBody, _ := json.Marshal(billReq)
+	req := httptest.NewRequest("POST", "/api/bills", bytes.NewReader(bBody))
+	rec := httptest.NewRecorder()
+	HandleBills(rec, req)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("Expected 201 creating bill, got %d: %s", rec.Code, rec.Body.String())
+	}
+
+	var createdBill db.Bill
+	_ = json.NewDecoder(rec.Body).Decode(&createdBill)
+	if createdBill.GrandTotal != 450.0 {
+		t.Fatalf("Expected grandTotal 450, got %.2f", createdBill.GrandTotal)
+	}
+
+	// Return 1x gnut1000 (rate 200, 10% prorated discount -> 180)
+	retReq := map[string]interface{}{
+		"billId":     createdBill.ID,
+		"refundMode": "Cash",
+		"reason":     "Customer return",
+		"items": []map[string]interface{}{
+			{"productId": "gnut1000", "qty": 1, "condition": "restock"},
+		},
+	}
+	rBody, _ := json.Marshal(retReq)
+	reqRet := httptest.NewRequest("POST", "/api/returns", bytes.NewReader(rBody))
+	recRet := httptest.NewRecorder()
+	HandleReturns(recRet, reqRet)
+	if recRet.Code != http.StatusCreated {
+		t.Fatalf("Expected 201 creating return, got %d: %s", recRet.Code, recRet.Body.String())
+	}
+
+	var savedRet db.Return
+	_ = json.NewDecoder(recRet.Body).Decode(&savedRet)
+	if savedRet.RefundTotal != 180.0 {
+		t.Errorf("Expected prorated refundTotal 180.00, got %.2f", savedRet.RefundTotal)
+	}
+}
+
 

@@ -735,19 +735,9 @@ const PrintEngine = {
   },
 
   /**
-   * print renders the selected format into #printContainer and triggers native window.print().
+   * _applyPageSize injects dynamic @page dimensions so the browser targets exact paper width.
    */
-  print(bill, format, settings) {
-    const container = document.getElementById('printContainer');
-    if (!container) return;
-
-    let html = '';
-    let mode = format;
-    if (!mode || mode === 'default') {
-      mode = (settings && settings.defaultPrinter) || '80mm';
-    }
-
-    // Dynamic @page size injection so browser automatically selects exact dimensions
+  _applyPageSize(mode, settings) {
     let pageStyle = document.getElementById('dynamicPageSizeStyle');
     if (!pageStyle) {
       pageStyle = document.createElement('style');
@@ -764,6 +754,22 @@ const PrintEngine = {
         pageStyle.innerHTML = `@page { size: A4 portrait; margin: 8mm 10mm; }`;
       }
     }
+  },
+
+  /**
+   * print renders the selected format into #printContainer and triggers native window.print().
+   */
+  print(bill, format, settings) {
+    const container = document.getElementById('printContainer');
+    if (!container) return;
+
+    let html = '';
+    let mode = format;
+    if (!mode || mode === 'default') {
+      mode = (settings && settings.defaultPrinter) || '80mm';
+    }
+
+    this._applyPageSize(mode, settings);
 
     switch (mode) {
       case '58mm':
@@ -958,12 +964,19 @@ const PrintEngine = {
     const container = document.getElementById('printContainer');
     if (!container) return;
 
+    const brandEn = (settings && settings.brandEn) || 'Siraazhi';
     const brandTa = this.cleanBrandTa(settings);
     const company = (settings && settings.companyName) || 'Vanur Farmer Producer Company Ltd';
     const address = (settings && settings.address) || '';
     const phone = (settings && settings.phone) || '';
     const gstin = (settings && settings.gstin) || '';
     const fssai = (settings && settings.fssai) || '';
+    const logos = getStoreLogos(settings);
+    const logosHtml = (logos.primary || logos.secondary) ? `
+      <div class="receipt-logo-container center" style="margin-bottom:6px; display:flex; justify-content:center; align-items:center; gap:8px;">
+        ${logos.primary ? `<img src="${logos.primary}" alt="Logo" class="receipt-logo primary-receipt-logo" style="height:44px; width:auto; max-width:48px; object-fit:contain;" />` : ''}
+        ${logos.secondary ? `<img src="${logos.secondary}" alt="Secondary Logo" class="receipt-logo secondary-receipt-logo" style="height:44px; width:auto; max-width:48px; object-fit:contain;" />` : ''}
+      </div>` : '';
 
     const itemsHtml = (returnDoc.items || []).map(it => `
       <tr>
@@ -979,15 +992,16 @@ const PrintEngine = {
     `).join('');
 
     const html = `
-      <div class="receipt thermal-80mm" style="font-family:'Courier New', monospace; font-size:12px; line-height:1.35; padding:6px; color:#000;">
+      <div class="receipt-80mm" style="padding:6px; color:#000;">
+        ${logosHtml}
         <div style="text-align:center; border-bottom:1px dashed #000; padding-bottom:8px; margin-bottom:8px;">
-          <div style="font-size:15px; font-weight:bold;">${company}</div>
-          <div style="font-size:13px; font-weight:bold;">சீராழி — ${brandTa}</div>
-          ${address ? `<div style="font-size:11px;">${address}</div>` : ''}
-          ${phone ? `<div style="font-size:11px;">Ph: ${phone}</div>` : ''}
-          ${gstin ? `<div style="font-size:11px;">GSTIN: ${gstin}</div>` : ''}
-          ${fssai ? `<div style="font-size:11px;">FSSAI: ${fssai}</div>` : ''}
-          <div style="margin-top:6px; font-weight:bold; font-size:13px; border:1px solid #000; display:inline-block; padding:2px 8px;">
+          <div class="header-title">${company}</div>
+          <div class="header-title brand-title" style="font-size:15px; color:#15803d;">${brandEn} (${brandTa})</div>
+          ${address ? `<div class="header-sub">${address}</div>` : ''}
+          ${phone ? `<div class="header-sub">Ph: ${phone}</div>` : ''}
+          ${gstin ? `<div class="header-sub bold">GSTIN: ${gstin}</div>` : ''}
+          ${fssai ? `<div class="header-sub">FSSAI: ${fssai}</div>` : ''}
+          <div style="margin-top:6px; font-weight:bold; font-size:12.5px; border:1px solid #000; display:inline-block; padding:2px 8px;">
             SALES RETURN / CREDIT NOTE
           </div>
         </div>
@@ -1033,7 +1047,7 @@ const PrintEngine = {
       </div>
     `;
 
-    this._sendToPrint(container, html);
+    this._sendToPrint(container, html, '80mm', settings);
   },
 
   /**
@@ -1043,6 +1057,7 @@ const PrintEngine = {
     const container = document.getElementById('printContainer');
     if (!container) return;
 
+    const brandEn = (settings && settings.brandEn) || 'Siraazhi';
     const brandTa = this.cleanBrandTa(settings);
     const company = (settings && settings.companyName) || 'VANUR FARMER PRODUCER COMPANY LIMITED';
     const address = (settings && settings.address) || 'Thailapuram Village, Vanur, Villupuram, Tamil Nadu';
@@ -1050,6 +1065,7 @@ const PrintEngine = {
     const email = (settings && settings.email) || 'vanurfpc@gmail.com';
     const gstin = (settings && settings.gstin) || '33AAJCV1242R1ZY';
     const fssai = (settings && settings.fssai) || '12423031000494';
+    const logos = getStoreLogos(settings);
 
     const cust = returnDoc.customer || {};
     const items = returnDoc.items || [];
@@ -1071,7 +1087,7 @@ const PrintEngine = {
     `).join('');
 
     const html = `
-      <div class="receipt a4-doc" style="font-family:'Segoe UI', Arial, sans-serif; font-size:11px; padding:15mm; color:#000; box-sizing:border-box;">
+      <div class="invoice-a4 a4-doc" style="font-family:'Segoe UI', Arial, sans-serif; font-size:11px; padding:15mm; color:#000; box-sizing:border-box;">
         <div style="text-align:center; margin-bottom:8px;">
           <h2 style="margin:0; font-size:18px; text-transform:uppercase; letter-spacing:1px; border-bottom:2px solid #000; display:inline-block; padding-bottom:2px;">
             CREDIT NOTE / RETURN INVOICE
@@ -1083,13 +1099,13 @@ const PrintEngine = {
           <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid #000;">
             <div style="width:42%;">
               <h3 style="margin:0 0 2px 0; font-size:13px; font-weight:800;">${company}</h3>
-              <div style="font-size:11px; font-weight:600; color:#1b5e20;">Siraazhi (${brandTa}) — Pure Traditional chekku Oils</div>
+              <div style="font-size:11px; font-weight:600; color:#1b5e20;">${brandEn} (${brandTa}) — ${(settings && settings.tagline) || 'Pure Traditional chekku Oils'}</div>
               ${fssai ? `<div style="font-size:9.5px; margin-top:2px;">FSSAI Lic. No: ${fssai}</div>` : ''}
             </div>
 
             <div style="width:16%; display:flex; justify-content:center; align-items:center; gap:6px;">
-              <img src="${VFPCL_LOGO_BASE64}" style="max-height:48px; opacity:0.90;" alt="VFPCL">
-              <img src="${SIRAAZHI_LOGO_BASE64}" style="max-height:48px; opacity:0.90;" alt="Siraazhi">
+              ${logos.primary ? `<img src="${logos.primary}" style="max-height:48px; max-width:48px; object-fit:contain; opacity:0.90;" alt="Logo">` : ''}
+              ${logos.secondary ? `<img src="${logos.secondary}" style="max-height:48px; max-width:48px; object-fit:contain; opacity:0.90;" alt="Brand Logo">` : ''}
             </div>
 
             <div style="width:42%; text-align:right; font-size:10px; line-height:1.35;">
@@ -1184,10 +1200,13 @@ const PrintEngine = {
       </div>
     `;
 
-    this._sendToPrint(container, html);
+    this._sendToPrint(container, html, 'a4', settings);
   },
 
-  _sendToPrint(container, html) {
+  _sendToPrint(container, html, mode, settings) {
+    if (mode) {
+      this._applyPageSize(mode, settings);
+    }
     const toastBox = document.getElementById('toastNotificationContainer');
     if (toastBox) {
       toastBox.innerHTML = '';

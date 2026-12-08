@@ -212,3 +212,30 @@ func TestInsufficientStockRejection(t *testing.T) {
 		t.Error("Expected error when requesting more stock than available, got nil")
 	}
 }
+
+func TestNextReturnSeqPersistence(t *testing.T) {
+	tmpDir := setupTestDB(t)
+	defer os.RemoveAll(tmpDir)
+
+	// Simulate missing return_seq row in meta (migrated DB scenario)
+	if _, err := DB.Exec("DELETE FROM meta WHERE key = 'return_seq'"); err != nil {
+		t.Fatalf("Failed to delete return_seq: %v", err)
+	}
+
+	r1, err := NextReturnSeq("CN", "2026-27")
+	if err != nil {
+		t.Fatalf("NextReturnSeq #1 failed: %v", err)
+	}
+	if r1 != "CN/2026-27/0001" {
+		t.Errorf("Expected CN/2026-27/0001, got %s", r1)
+	}
+
+	// Next call must increment to 0002 even with empty returns table
+	r2, err := NextReturnSeq("CN", "2026-27")
+	if err != nil {
+		t.Fatalf("NextReturnSeq #2 failed: %v", err)
+	}
+	if r2 != "CN/2026-27/0002" {
+		t.Errorf("Expected CN/2026-27/0002 (persisted in meta), got %s", r2)
+	}
+}

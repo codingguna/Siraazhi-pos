@@ -97,7 +97,9 @@ func QueryAutoStart() (bool, string, string) {
 	}
 
 	// Check HKCU Run key (authoritative for current user and Task Manager)
-	out, err := exec.Command("reg", "query", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "SiraazhiPOS").CombinedOutput()
+	cmd := exec.Command("reg", "query", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "SiraazhiPOS")
+	hideCmdWindow(cmd)
+	out, err := cmd.CombinedOutput()
 	if err == nil && len(out) > 0 {
 		cmdStr := parseRegValue(string(out))
 		mode := "window"
@@ -135,11 +137,15 @@ func SetAutoStart(enabled bool, mode string) error {
 	}
 
 	// Always remove any legacy HKLM entry so Windows Task Manager never shows duplicate entries
-	exec.Command("reg", "delete", `HKLM\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "SiraazhiPOS", "/f").Run()
+	delHKLM := exec.Command("reg", "delete", `HKLM\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "SiraazhiPOS", "/f")
+	hideCmdWindow(delHKLM)
+	_ = delHKLM.Run()
 
 	if !enabled {
 		// Remove from HKCU
-		exec.Command("reg", "delete", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "SiraazhiPOS", "/f").Run()
+		delHKCU := exec.Command("reg", "delete", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "SiraazhiPOS", "/f")
+		hideCmdWindow(delHKCU)
+		_ = delHKCU.Run()
 		return nil
 	}
 
@@ -164,6 +170,7 @@ func SetAutoStart(enabled bool, mode string) error {
 
 	// Register in HKCU\Software\Microsoft\Windows\CurrentVersion\Run
 	cmd := exec.Command("reg", "add", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "SiraazhiPOS", "/t", "REG_SZ", "/d", cmdStr, "/f")
+	hideCmdWindow(cmd)
 	output, err := cmd.CombinedOutput()
 	if err != nil {
 		return fmt.Errorf("failed to register startup in registry: %v (%s)", err, strings.TrimSpace(string(output)))

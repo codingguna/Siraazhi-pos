@@ -74,6 +74,11 @@ func readAsset(relPath string) ([]byte, error) {
 	return fs.ReadFile(sub, filepath.ToSlash(relPath))
 }
 
+// ReadStaticAsset returns the raw bytes of an embedded/dev static asset (e.g. "assets/vfpcl-logo.jpg").
+func ReadStaticAsset(relPath string) ([]byte, error) {
+	return readAsset(relPath)
+}
+
 // AssembleIndexHTML combines the base index.html template with all partial page files.
 func AssembleIndexHTML() ([]byte, error) {
 	if !checkDevMode() {

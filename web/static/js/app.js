@@ -1918,6 +1918,7 @@ async function loadInventoryTable(fetchFromApi = true) {
   try {
     if (fetchFromApi) {
       PRODUCTS = await api('GET', '/api/products');
+      applyInventorySort();
     }
     updateSortIcons('thSort_inv_', TABLE_SORT_STATE.inventory.key, TABLE_SORT_STATE.inventory.dir);
     const tbody = $('inventoryTableBody');
@@ -2507,41 +2508,41 @@ function genericComparator(a, b, key, dir) {
   return dir === 'desc' ? -res : res;
 }
 
-// 1. Customers Sorting (Name, Mobile, Orders, Spent, Balance, etc.)
-function sortCustomersTable(key) {
-  const state = TABLE_SORT_STATE.customers;
+function updateSortState(state, key, descDefaultKeys) {
   if (state.key === key) {
     state.dir = state.dir === 'asc' ? 'desc' : 'asc';
   } else {
     state.key = key;
-    state.dir = (key === 'totalSpent' || key === 'billsCount' || key === 'balance') ? 'desc' : 'asc';
+    state.dir = descDefaultKeys.includes(key) ? 'desc' : 'asc';
   }
+}
 
+// 1. Customers Sorting (Name, Mobile, Orders, Spent, Balance, etc.)
+function applyCustomersSort() {
+  const state = TABLE_SORT_STATE.customers;
   updateSortIcons('thSort_cust_', state.key, state.dir);
 
   CUSTOMERS_PAGE_DATA.sort((a, b) => {
-    if (key === 'type') {
+    if (state.key === 'type') {
       const typeA = a.gstin && a.gstin.trim() ? 'b2b wholesale' : 'retail consumer';
       const typeB = b.gstin && b.gstin.trim() ? 'b2b wholesale' : 'retail consumer';
       const res = typeA.localeCompare(typeB);
       return state.dir === 'desc' ? -res : res;
     }
-    return genericComparator(a, b, key, state.dir);
+    return genericComparator(a, b, state.key, state.dir);
   });
+}
 
+function sortCustomersTable(key) {
+  updateSortState(TABLE_SORT_STATE.customers, key, ['totalSpent', 'billsCount', 'balance']);
+  applyCustomersSort();
   renderCustomersPageTable(CUSTOMERS_PAGE_DATA);
 }
 
 // 2. Sales & Invoices Sorting (Default by Date DESC, with Bill No, Customer, Amount, etc.)
 function sortBillsTable(key) {
+  updateSortState(TABLE_SORT_STATE.bills, key, ['date', 'grandTotal', 'subtotal', 'tax']);
   const state = TABLE_SORT_STATE.bills;
-  if (state.key === key) {
-    state.dir = state.dir === 'asc' ? 'desc' : 'asc';
-  } else {
-    state.key = key;
-    state.dir = (key === 'date' || key === 'grandTotal' || key === 'subtotal' || key === 'tax') ? 'desc' : 'asc';
-  }
-
   updateSortIcons('thSort_bill_', state.key, state.dir);
 
   ALL_BILLS.sort((a, b) => {
@@ -2569,14 +2570,8 @@ function sortBillsTable(key) {
 
 // 3. Returns & Credit Notes Sorting
 function sortReturnsTable(key) {
+  updateSortState(TABLE_SORT_STATE.returns, key, ['date', 'refundTotal', 'taxAmt']);
   const state = TABLE_SORT_STATE.returns;
-  if (state.key === key) {
-    state.dir = state.dir === 'asc' ? 'desc' : 'asc';
-  } else {
-    state.key = key;
-    state.dir = (key === 'date' || key === 'refundTotal' || key === 'taxAmt') ? 'desc' : 'asc';
-  }
-
   updateSortIcons('thSort_ret_', state.key, state.dir);
 
   RETURNS_DATA.sort((a, b) => {
@@ -2597,76 +2592,60 @@ function sortReturnsTable(key) {
 }
 
 // 4. Inventory Catalog Sorting
-function sortInventoryTable(key) {
+function applyInventorySort() {
   const state = TABLE_SORT_STATE.inventory;
-  if (state.key === key) {
-    state.dir = state.dir === 'asc' ? 'desc' : 'asc';
-  } else {
-    state.key = key;
-    state.dir = (key === 'price' || key === 'mrp' || key === 'stock' || key === 'stockValue' || key === 'gstPct') ? 'desc' : 'asc';
-  }
-
   updateSortIcons('thSort_inv_', state.key, state.dir);
 
   PRODUCTS.sort((a, b) => {
-    if (key === 'stockValue') {
+    if (state.key === 'stockValue') {
       const valA = (a.stock || 0) * (a.price || 0);
       const valB = (b.stock || 0) * (b.price || 0);
       const res = valA - valB;
       return state.dir === 'desc' ? -res : res;
     }
-    return genericComparator(a, b, key, state.dir);
+    return genericComparator(a, b, state.key, state.dir);
   });
+}
 
+function sortInventoryTable(key) {
+  updateSortState(TABLE_SORT_STATE.inventory, key, ['price', 'mrp', 'stock', 'stockValue', 'gstPct']);
+  applyInventorySort();
   loadInventoryTable(false); // pass false to avoid re-fetching
 }
 
 // 5. Purchases Sorting
-function sortPurchasesTable(key) {
+function applyPurchasesSort() {
   const state = TABLE_SORT_STATE.purchases;
-  if (state.key === key) {
-    state.dir = state.dir === 'asc' ? 'desc' : 'asc';
-  } else {
-    state.key = key;
-    state.dir = (key === 'date' || key === 'cost' || key === 'qty') ? 'desc' : 'asc';
-  }
-
   updateSortIcons('thSort_pu_', state.key, state.dir);
+  PURCHASES_DATA.sort((a, b) => genericComparator(a, b, state.key, state.dir));
+}
 
-  PURCHASES_DATA.sort((a, b) => genericComparator(a, b, key, state.dir));
+function sortPurchasesTable(key) {
+  updateSortState(TABLE_SORT_STATE.purchases, key, ['date', 'cost', 'qty']);
+  applyPurchasesSort();
   renderPurchasesTableDirect(PURCHASES_DATA);
 }
 
 // 6. Expenses Sorting
-function sortExpensesTable(key) {
+function applyExpensesSort() {
   const state = TABLE_SORT_STATE.expenses;
-  if (state.key === key) {
-    state.dir = state.dir === 'asc' ? 'desc' : 'asc';
-  } else {
-    state.key = key;
-    state.dir = (key === 'date' || key === 'amount') ? 'desc' : 'asc';
-  }
-
   updateSortIcons('thSort_ex_', state.key, state.dir);
+  EXPENSES_DATA.sort((a, b) => genericComparator(a, b, state.key, state.dir));
+}
 
-  EXPENSES_DATA.sort((a, b) => genericComparator(a, b, key, state.dir));
+function sortExpensesTable(key) {
+  updateSortState(TABLE_SORT_STATE.expenses, key, ['date', 'amount']);
+  applyExpensesSort();
   renderExpensesTableDirect(EXPENSES_DATA);
 }
 
 // 7. Stock Moves Sorting
-function sortStockMovesTable(key) {
+function applyStockMovesSort() {
   const state = TABLE_SORT_STATE.stockMoves;
-  if (state.key === key) {
-    state.dir = state.dir === 'asc' ? 'desc' : 'asc';
-  } else {
-    state.key = key;
-    state.dir = (key === 'date' || key === 'delta') ? 'desc' : 'asc';
-  }
-
   updateSortIcons('thSort_move_', state.key, state.dir);
 
   STOCK_MOVES_DATA.sort((a, b) => {
-    if (key === 'item') {
+    if (state.key === 'item') {
       const pA = PRODUCTS.find(x => x.id === a.productId);
       const pB = PRODUCTS.find(x => x.id === b.productId);
       const nameA = pA ? pA.nameEn : (a.productId || '');
@@ -2674,13 +2653,17 @@ function sortStockMovesTable(key) {
       const res = nameA.localeCompare(nameB);
       return state.dir === 'desc' ? -res : res;
     }
-    if (key === 'delta') {
+    if (state.key === 'delta') {
       const res = (a.qty || 0) - (b.qty || 0);
       return state.dir === 'desc' ? -res : res;
     }
-    return genericComparator(a, b, key, state.dir);
+    return genericComparator(a, b, state.key, state.dir);
   });
+}
 
+function sortStockMovesTable(key) {
+  updateSortState(TABLE_SORT_STATE.stockMoves, key, ['date', 'delta']);
+  applyStockMovesSort();
   renderStockMovesDirect(STOCK_MOVES_DATA);
 }
 
@@ -2711,6 +2694,7 @@ async function loadCustomersPage(searchQuery = '') {
     if ($('cpKpiTotalSpend')) $('cpKpiTotalSpend').textContent = formatINR(totalSpend);
     if ($('cpKpiTotalDue')) $('cpKpiTotalDue').textContent = formatINR(totalDue);
 
+    applyCustomersSort();
     renderCustomersPageTable(CUSTOMERS_PAGE_DATA);
   } catch (err) {
     if (tbody) {
@@ -3009,6 +2993,7 @@ async function loadStockMoves() {
   try {
     const moves = await api('GET', '/api/inventory/moves?limit=100');
     STOCK_MOVES_DATA = moves || [];
+    applyStockMovesSort();
     renderStockMovesDirect(STOCK_MOVES_DATA);
   } catch (err) {
     console.error('Stock moves load failed:', err);
@@ -3047,6 +3032,7 @@ async function loadPurchases() {
   if (!IS_MASTER_MODE) return;
   try {
     PURCHASES_DATA = (await api('GET', '/api/purchases')) || [];
+    applyPurchasesSort();
     renderPurchasesTableDirect(PURCHASES_DATA);
   } catch (err) {
     console.error('Purchases load failed:', err);
@@ -3119,6 +3105,7 @@ async function loadExpenses() {
   if (!IS_MASTER_MODE) return;
   try {
     EXPENSES_DATA = (await api('GET', '/api/expenses')) || [];
+    applyExpensesSort();
     renderExpensesTableDirect(EXPENSES_DATA);
   } catch (err) {
     console.error('Expenses load failed:', err);
@@ -4432,9 +4419,8 @@ async function printBillDirect(bill, format) {
     effFormat = SETTINGS.defaultPrinter || SETTINGS.paperSize || SETTINGS.thermalPaperSize || 'a4';
   }
 
-  // If format is A4 (or browser interface mode is active), use the unified high-definition HTML/CSS template
-  // featuring the centered dual logos (VFPCL + Siraazhi), single-row grand total banner, and dual signatures.
-  if (SETTINGS.printerInterface === 'browser' || effFormat === 'a4' || effFormat === 'a5') {
+  // Only open browser print dialog when explicitly configured for Browser Dialog mode
+  if (SETTINGS.printerInterface === 'browser') {
     PrintEngine.print(bill, effFormat, SETTINGS);
     return true;
   }
@@ -4449,7 +4435,7 @@ async function printBillDirect(bill, format) {
     return true;
   } catch (err) {
     console.warn('Hardware direct print failed, falling back to browser print engine:', err);
-    // Fallback cleanly to high-definition browser print template if direct spooler fails
+    showToast(`⚠️ Direct print failed (${err.message}). Opening browser print...`, 'warning', 4500);
     PrintEngine.print(bill, effFormat, SETTINGS);
     return false;
   }

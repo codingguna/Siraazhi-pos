@@ -60,10 +60,34 @@ func HandleReturns(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		// Map original bill items
-		origItemMap := make(map[string]db.BillItem)
+		// Aggregate original bill items by ProductID (handles duplicate SKU lines safely)
+		type origItemAgg struct {
+			item     db.BillItem
+			totalQty float64
+			totalAmt float64
+		}
+		origItemMap := make(map[string]*origItemAgg)
 		for _, it := range origBill.Items {
-			origItemMap[it.ProductID] = it
+			if existing, ok := origItemMap[it.ProductID]; ok {
+				existing.totalQty += it.Qty
+				existing.totalAmt += it.Amount
+			} else {
+				origItemMap[it.ProductID] = &origItemAgg{
+					item:     it,
+					totalQty: it.Qty,
+					totalAmt: it.Amount,
+				}
+			}
+		}
+
+		// Prorate bill-level discount across returned items so refund does not exceed net paid value
+		netRatio := 1.0
+		if origBill.Discount > 0 && origBill.Subtotal > 0 {
+			afterDisc := origBill.Subtotal - origBill.Discount
+			if afterDisc < 0 {
+				afterDisc = 0
+			}
+			netRatio = afterDisc / origBill.Subtotal
 		}
 
 		settings, err := db.GetSettings()
@@ -98,14 +122,19 @@ func HandleReturns(w http.ResponseWriter, r *http.Request) {
 			if rit.Qty <= 0 {
 				continue
 			}
-			origIt, exists := origItemMap[rit.ProductID]
+			agg, exists := origItemMap[rit.ProductID]
 			if !exists {
 				ErrorJSON(w, http.StatusBadRequest, fmt.Sprintf("Product %s was not part of original bill", rit.ProductID))
 				return
 			}
+			origIt := agg.item
+			unitPrice := origIt.Price
+			if agg.totalQty > 0 {
+				unitPrice = roundMoney(agg.totalAmt / agg.totalQty)
+			}
 
-			// Calculate line amount = qty * price
-			lineAmt := roundMoney(rit.Qty * origIt.Price)
+			// Calculate line amount = qty * effective unit price, prorated by bill-level discount
+			lineAmt := roundMoney(rit.Qty * unitPrice * netRatio)
 			subtotal += lineAmt
 
 			// Calculate taxable and tax portion based on whether original bill was GST
@@ -127,13 +156,14 @@ func HandleReturns(w http.ResponseWriter, r *http.Request) {
 				cond = "restock"
 			}
 
+			effectiveRate := roundMoney(unitPrice * netRatio)
 			returnItems = append(returnItems, db.ReturnItem{
 				ProductID: origIt.ProductID,
 				NameEn:    origIt.NameEn,
 				NameTa:    origIt.NameTa,
 				HSN:       origIt.HSN,
 				Qty:       rit.Qty,
-				Price:     origIt.Price,
+				Price:     effectiveRate,
 				GSTPct:    origIt.GSTPct,
 				Amount:    lineAmt,
 				Condition: cond,

@@ -282,7 +282,14 @@ func openNativeAppWindow(url string) {
 	}
 
 	// Fallback to default browser
-	exec.Command("rundll32", "url.dll,FileProtocolHandler", url).Start()
+	cmd := exec.Command("rundll32", "url.dll,FileProtocolHandler", url)
+	if runtime.GOOS == "windows" {
+		cmd.SysProcAttr = &syscall.SysProcAttr{
+			HideWindow:    true,
+			CreationFlags: 0x08000000,
+		}
+	}
+	_ = cmd.Start()
 }
 
 // resolveCanonicalDatabasePath returns the persistent SQLite database path for Siraazhi Pro POS.
