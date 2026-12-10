@@ -4173,9 +4173,17 @@ function populateSettingsForm() {
   if ($('setSecPrinterIP')) $('setSecPrinterIP').value = (s.secPrinterInterface === 'network' ? s.secPrinterTarget : '') || '';
 
   // Store Branding Logos
-  const primaryLogo = (s && s.logoPrimary) || '/assets/vfpcl-logo.jpg';
+  const primaryLogo = (s && s.logoPrimary) || '';
   const secondaryLogo = (s && s.logoSecondary) || '';
-  if ($('previewLogoPrimary')) $('previewLogoPrimary').src = primaryLogo;
+  if ($('previewLogoPrimary')) {
+    if (primaryLogo) {
+      $('previewLogoPrimary').src = primaryLogo;
+      $('previewLogoPrimary').style.display = 'block';
+    } else {
+      $('previewLogoPrimary').src = '/assets/logo.png';
+      $('previewLogoPrimary').style.display = 'block';
+    }
+  }
   if ($('previewLogoSecondary')) {
     if (secondaryLogo) {
       $('previewLogoSecondary').src = secondaryLogo;
@@ -4324,12 +4332,12 @@ async function handleLogoUpload(input, type) {
 
 function resetLogo(type) {
   if (type === 'primary') {
-    SETTINGS.logoPrimary = '/assets/vfpcl-logo.jpg';
+    SETTINGS.logoPrimary = '';
     if ($('previewLogoPrimary')) {
-      $('previewLogoPrimary').src = '/assets/vfpcl-logo.jpg';
+      $('previewLogoPrimary').src = '/assets/logo.png';
       $('previewLogoPrimary').style.display = 'block';
     }
-    showToast('Primary logo reset to default. Click Save to apply.', 'info', 3000);
+    showToast('Primary logo cleared. Click Save to apply.', 'info', 3000);
   } else if (type === 'secondary') {
     SETTINGS.logoSecondary = '';
     if ($('previewLogoSecondary')) {
@@ -4372,14 +4380,14 @@ async function saveSettingsForm() {
     financialYear: $('setFY').value.trim(),
     footerNoteEn: $('setFooterEn').value.trim(),
     footerNoteTa: sanitizeTamilFooter($('setFooterTa').value),
-    logoPrimary: (SETTINGS && SETTINGS.logoPrimary) || '/assets/vfpcl-logo.jpg',
+    logoPrimary: (SETTINGS && SETTINGS.logoPrimary) || '',
     logoSecondary: (SETTINGS && SETTINGS.logoSecondary) || '',
     bankHolderName: $('setBankHolder') ? $('setBankHolder').value.trim() : (SETTINGS.bankHolderName || ''),
     bankName: $('setBankName') ? $('setBankName').value.trim() : (SETTINGS.bankName || ''),
     bankAccountNo: $('setBankAcc') ? $('setBankAcc').value.trim() : (SETTINGS.bankAccountNo || ''),
     bankIfsc: $('setBankIfsc') ? $('setBankIfsc').value.trim().toUpperCase() : (SETTINGS.bankIfsc || ''),
     bankBranch: $('setBankBranch') ? $('setBankBranch').value.trim() : (SETTINGS.bankBranch || ''),
-    upiId: $('setUpiId') ? $('setUpiId').value.trim() : (SETTINGS.upiId || 'vanurfpcl@fbl'),
+    upiId: $('setUpiId') ? $('setUpiId').value.trim() : (SETTINGS.upiId || ''),
     secondaryBackupDir: $('setSecondaryBackupDir') ? $('setSecondaryBackupDir').value.trim() : (SETTINGS.secondaryBackupDir || ''),
     defaultPrinter: $('setPaperSize') ? $('setPaperSize').value : (SETTINGS.paperSize || 'a4'),
     gstDefaultOn: $('setDefaultGSTMode').value === 'true',

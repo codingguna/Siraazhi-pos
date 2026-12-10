@@ -2019,9 +2019,6 @@ func drawStoreLogosGDI(hdc uintptr, s *db.Settings, boxX, boxY, boxW, boxH int32
 			secondarySrc = s.LogoSecondary
 		} else if s.LogoSecondary != "" {
 			secondarySrc = s.LogoSecondary
-		} else if strings.Contains(strings.ToUpper(s.CompanyName), "VANUR FARMER") {
-			primarySrc = "/assets/vfpcl-logo.jpg"
-			secondarySrc = "/assets/siraazhi-logo.jpg"
 		}
 	}
 

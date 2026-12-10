@@ -21,18 +21,11 @@
      Bill Object -> Selected Printer Template -> Render to #printContainer -> window.print()
    ========================================================================== */
 
-const SIRAAZHI_LOGO_BASE64 = '/assets/siraazhi-logo.jpg';
-
-const VFPCL_LOGO_BASE64 = '/assets/vfpcl-logo.jpg';
-
 function getStoreLogos(s) {
-  let primary = (s && s.logoPrimary) || '';
-  let secondary = (s && s.logoSecondary) || '';
-  if (!primary && !secondary && s && (s.companyName || '').toUpperCase().includes('VANUR FARMER')) {
-    primary = VFPCL_LOGO_BASE64;
-    secondary = SIRAAZHI_LOGO_BASE64;
-  }
-  return { primary, secondary };
+  return {
+    primary: (s && s.logoPrimary) || '',
+    secondary: (s && s.logoSecondary) || '',
+  };
 }
 const PrintEngine = {
   cleanBrandTa(s) {
