@@ -1,29 +1,28 @@
 @echo off
 setlocal
 REM ============================================================================
-REM Siraazhi Pro POS -- 1-Click Automated Build and Installer Script
-REM Modeled after BioVault Setup Build Pipeline
+REM Farm2Bill -- 1-Click Automated Build and Installer Script
 REM ============================================================================
 
-title Building Siraazhi Pro POS and Inno Setup Installer
+title Building Farm2Bill and Inno Setup Installer
 cd /d "%~dp0"
 
 echo.
 echo ==================================================================
-echo       Building Siraazhi Pro POS Components
+echo       Building Farm2Bill Components
 echo ==================================================================
 echo.
 
 REM [1] Compile Main Standalone POS
-echo [*] Step 1: Compiling Main Standalone POS (siraazhi-pos.exe)...
-go build -v -ldflags "-s -w -H=windowsgui" -o siraazhi-pos.exe .
+echo [*] Step 1: Compiling Main Standalone POS (Farm2Bill.exe)...
+go build -v -ldflags "-s -w -H=windowsgui" -o Farm2Bill.exe .
 if errorlevel 1 (
     echo.
     echo [-] Error: Failed to compile main Go binary.
     pause
     exit /b 1
 )
-echo [+] Successfully generated: siraazhi-pos.exe
+echo [+] Successfully generated: Farm2Bill.exe
 
 REM [2] Locate Inno Setup Compiler ISCC.exe
 echo.
@@ -48,7 +47,7 @@ if not defined ISCC_EXE (
     echo   Run: winget install JRSoftware.InnoSetup.7
     echo   Or download from: https://jrsoftware.org/isdl.php
     echo.
-    echo Portable application siraazhi-pos.exe was built successfully.
+    echo Portable application Farm2Bill.exe was built successfully.
     pause
     exit /b 0
 )
@@ -58,10 +57,11 @@ echo [+] Using Inno Setup Compiler: "%ISCC_EXE%"
 REM [3] Ensure output directory exists
 if not exist "output" mkdir "output"
 if exist "SiraazhiPOS_Setup.exe" del /f /q "SiraazhiPOS_Setup.exe" >nul 2>&1
+if exist "output\SiraazhiPOS_Setup_v1.0.0.exe" del /f /q "output\SiraazhiPOS_Setup_v1.0.0.exe" >nul 2>&1
 
 REM [4] Compile Inno Setup Script
 echo.
-echo [*] Step 3: Compiling BioVault-Style Windows Installer (installer.iss)...
+echo [*] Step 3: Compiling Windows Installer (installer.iss)...
 "%ISCC_EXE%" installer.iss
 if errorlevel 1 (
     echo.
@@ -77,7 +77,7 @@ echo ==================================================================
 echo.
 dir "output\*.exe"
 echo.
-echo Standalone Portable: siraazhi-pos.exe
+echo Standalone Portable: Farm2Bill.exe
 echo ==================================================================
 echo.
 rem pause
