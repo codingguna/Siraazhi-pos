@@ -186,6 +186,13 @@ func main() {
 	mux.HandleFunc("/api/autostart", handlers.HandleAutoStart)
 	mux.HandleFunc("/api/diagnostics", handlers.HandleDiagnostics)
 
+	// Serve uploaded company logos (primarylogo.png, secondarylogo.png) from persistent data/logos/
+	logoFS := http.StripPrefix("/logos/", http.FileServer(http.Dir(db.LogosDir())))
+	mux.HandleFunc("/logos/", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
+		logoFS.ServeHTTP(w, r)
+	})
+
 	// Embedded static web frontend (//go:embed static/*)
 	mux.Handle("/", web.Handler())
 

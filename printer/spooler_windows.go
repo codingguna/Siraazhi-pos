@@ -36,6 +36,8 @@ import (
 	_ "image/jpeg"
 	_ "image/png"
 	"net/url"
+	"os"
+	"path/filepath"
 	"strings"
 	"syscall"
 	"time"
@@ -1881,6 +1883,17 @@ func decodeLogoImage(src string) image.Image {
 			return nil
 		}
 		raw = decoded
+	} else if strings.HasPrefix(src, "/logos/") {
+		cleanRel := strings.TrimPrefix(src, "/")
+		if idx := strings.Index(cleanRel, "?"); idx != -1 {
+			cleanRel = cleanRel[:idx]
+		}
+		filePath := filepath.Join(db.LogosDir(), filepath.Base(cleanRel))
+		data, err := os.ReadFile(filePath)
+		if err != nil {
+			return nil
+		}
+		raw = data
 	} else {
 		rel := strings.TrimPrefix(src, "/")
 		data, err := web.ReadStaticAsset(rel)

@@ -39,10 +39,16 @@
 package db
 
 import (
+	"bytes"
 	"database/sql"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"image"
+	_ "image/gif"
+	_ "image/jpeg"
+	"image/png"
 	"math"
 	"os"
 	"path/filepath"
@@ -498,6 +504,61 @@ func GetMasterPin() string {
 
 // SaveSettings updates business configuration in settings table.
 // Flow: marshals struct to JSON -> executes SQL update.
+// LogosDir returns the directory where uploaded company logos (primarylogo.png, secondarylogo.png) are stored.
+func LogosDir() string {
+	baseDir := "data"
+	if currentDBPath != "" {
+		baseDir = filepath.Dir(currentDBPath)
+	}
+	dir := filepath.Join(baseDir, "logos")
+	_ = os.MkdirAll(dir, 0755)
+	return dir
+}
+
+// SaveLogoDataURL persists a base64 data:image/... URL as primarylogo.png or secondarylogo.png
+// in LogosDir(), returning the served URL path (e.g. "/logos/primarylogo.png").
+func SaveLogoDataURL(slot, val string) string {
+	fileName := "primarylogo.png"
+	if slot == "secondary" {
+		fileName = "secondarylogo.png"
+	}
+	trimmed := strings.TrimSpace(val)
+	if idx := strings.Index(trimmed, "?"); idx != -1 && !strings.HasPrefix(trimmed, "data:") {
+		trimmed = trimmed[:idx]
+	}
+	targetPath := filepath.Join(LogosDir(), fileName)
+
+	if trimmed == "" {
+		_ = os.Remove(targetPath)
+		return ""
+	}
+	if strings.HasPrefix(trimmed, "data:image/") {
+		comma := strings.Index(trimmed, ",")
+		if comma == -1 {
+			return val
+		}
+		raw, err := base64.StdEncoding.DecodeString(trimmed[comma+1:])
+		if err != nil {
+			return val
+		}
+		img, _, err := image.Decode(bytes.NewReader(raw))
+		if err != nil {
+			if wErr := os.WriteFile(targetPath, raw, 0644); wErr == nil {
+				return "/logos/" + fileName
+			}
+			return val
+		}
+		var buf bytes.Buffer
+		if err := png.Encode(&buf, img); err == nil {
+			if wErr := os.WriteFile(targetPath, buf.Bytes(), 0644); wErr == nil {
+				return "/logos/" + fileName
+			}
+		}
+		return val
+	}
+	return trimmed
+}
+
 func SaveSettings(s Settings) error {
 	if DB == nil {
 		return nil
@@ -509,6 +570,8 @@ func SaveSettings(s Settings) error {
 			s.MasterPin = "1234"
 		}
 	}
+	s.LogoPrimary = SaveLogoDataURL("primary", s.LogoPrimary)
+	s.LogoSecondary = SaveLogoDataURL("secondary", s.LogoSecondary)
 	s.BrandTa = cleanTamilBrand(s.BrandTa)
 	s.FooterNoteTa = cleanTamilFooter(s.FooterNoteTa)
 	data, err := json.Marshal(s)
