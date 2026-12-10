@@ -53,7 +53,7 @@ const PrintEngine = {
   buildUpiPayURI(upiId, payeeName, amount, billNo) {
     const cleanPa = String(upiId || '').trim();
     if (!cleanPa || !(amount > 0)) return '';
-    const cleanPn = encodeURIComponent(String(payeeName || 'Siraazhi').trim());
+    const cleanPn = encodeURIComponent(String(payeeName || 'Farm2Bill').trim());
     const cleanTn = encodeURIComponent(String('Bill ' + (billNo || '')).replace(/[\/\\]/g, '-').trim());
     return `upi://pay?pa=${cleanPa}&pn=${cleanPn}&am=${Number(amount).toFixed(2)}&cu=INR&tn=${cleanTn}`;
   },

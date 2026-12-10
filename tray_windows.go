@@ -123,8 +123,8 @@ func startSystemTray(execDir, localURL string, port int) {
 		defer runtime.UnlockOSThread()
 
 		hInst, _, _ := procGetModuleHandleW.Call(0)
-		className, _ := syscall.UTF16PtrFromString("SiraazhiPOSTrayClass")
-		windowTitle, _ := syscall.UTF16PtrFromString("Siraazhi Pro POS")
+		className, _ := syscall.UTF16PtrFromString("Farm2BillTrayClass")
+		windowTitle, _ := syscall.UTF16PtrFromString("Farm2Bill")
 
 		// Load app.ico from executable directory, falling back to default application icon
 		var hIcon uintptr
@@ -152,7 +152,7 @@ func startSystemTray(execDir, localURL string, port int) {
 				uCallbackMessage: wmTrayCallback,
 				hIcon:            hIcon,
 			}
-			tipText := fmt.Sprintf("Siraazhi Pro POS — Running on port %d", port)
+			tipText := fmt.Sprintf("Farm2Bill — Running on port %d", port)
 			if tipUTF16, err := syscall.UTF16FromString(tipText); err == nil {
 				copy(nid.szTip[:], tipUTF16)
 			}
@@ -176,9 +176,9 @@ func startSystemTray(execDir, localURL string, port int) {
 					procSetForegroundWindow.Call(hwnd)
 					hMenu, _, _ := procCreatePopupMenu.Call()
 					if hMenu != 0 {
-						pOpen, _ := syscall.UTF16PtrFromString("Open POS Billing")
+						pOpen, _ := syscall.UTF16PtrFromString("Open Farm2Bill POS")
 						pBrowser, _ := syscall.UTF16PtrFromString("Open in Browser")
-						pExit, _ := syscall.UTF16PtrFromString("Exit POS Server")
+						pExit, _ := syscall.UTF16PtrFromString("Exit Farm2Bill")
 						procAppendMenuW.Call(hMenu, mfString, idmOpenApp, uintptr(unsafe.Pointer(pOpen)))
 						procAppendMenuW.Call(hMenu, mfString, idmOpenBrowser, uintptr(unsafe.Pointer(pBrowser)))
 						procAppendMenuW.Call(hMenu, mfSeparator, 0, 0)

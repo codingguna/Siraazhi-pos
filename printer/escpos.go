@@ -332,7 +332,7 @@ func BuildTestReceipt(printerName, paperSize string, s *db.Settings) []byte {
 	buf.Write(cmdInit)
 	buf.Write(cmdAlignCenter)
 	buf.Write(cmdBoldOn)
-	buf.WriteString(alignCenter("SIRAAZHI PRO POS", width) + "\n")
+	buf.WriteString(alignCenter("FARM2BILL POS", width) + "\n")
 	buf.WriteString(alignCenter("HARDWARE PRINTER TEST SLIP", width) + "\n")
 	buf.Write(cmdBoldOff)
 
@@ -776,7 +776,7 @@ func BuildReceiptSlipText(bill *db.Bill, s *db.Settings, paperSize string) strin
 	}
 
 	var sb strings.Builder
-	companyName := "SIRAAZHI PRO POS"
+	companyName := "FARM2BILL POS"
 	if s != nil && s.CompanyName != "" {
 		companyName = strings.ToUpper(s.CompanyName)
 	}
@@ -824,8 +824,8 @@ func BuildTestDocumentText(printerName, paperSize, orientation, colorMode string
 	const width = 96
 	var sb strings.Builder
 	sb.WriteString("+" + strings.Repeat("-", width-2) + "+\n")
-	sb.WriteString(formatBoxCenter("SIRAAZHI PRO POS — HARDWARE PRINTER VERIFICATION TEST", width) + "\n")
-	sb.WriteString(formatBoxCenter("Vanur Farmer Producer Company Limited", width) + "\n")
+	sb.WriteString(formatBoxCenter("FARM2BILL — HARDWARE PRINTER VERIFICATION TEST", width) + "\n")
+	sb.WriteString(formatBoxCenter("Farmer Producer Company Billing Suite", width) + "\n")
 	sb.WriteString("+" + strings.Repeat("-", width-2) + "+\n\n")
 
 	sb.WriteString(formatBoxTwoCols(" Printer Name:", printerName+" ", width) + "\n")

@@ -98,7 +98,7 @@ const ExportEngine = {
     XLSX.utils.book_append_sheet(wb, wsSales, 'Sales Register');
     XLSX.utils.book_append_sheet(wb, wsItems, 'Item-Wise Lines');
 
-    const fileName = `Siraazhi_Sales_Register_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    const fileName = `Farm2Bill_Sales_Register_${new Date().toISOString().slice(0, 10)}.xlsx`;
     XLSX.writeFile(wb, fileName);
   },
 
@@ -159,7 +159,7 @@ const ExportEngine = {
     const wsHSN = XLSX.utils.json_to_sheet(hsnSheetData);
     XLSX.utils.book_append_sheet(wb, wsHSN, 'HSN Summary');
 
-    const fileName = `Siraazhi_GSTR1_CA_Report_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    const fileName = `Farm2Bill_GSTR1_CA_Report_${new Date().toISOString().slice(0, 10)}.xlsx`;
     XLSX.writeFile(wb, fileName);
   },
 
@@ -847,7 +847,7 @@ const ExportEngine = {
     XLSX.utils.book_append_sheet(wb, wsExpenses, 'Expenses');
 
     const cleanMonth = (monthStr || new Date().toISOString().slice(0, 7));
-    const fileName = `Siraazhi_Monthly_Income_Expense_${cleanMonth}.xlsx`;
+    const fileName = `Farm2Bill_Monthly_Income_Expense_${cleanMonth}.xlsx`;
     XLSX.writeFile(wb, fileName);
   },
 
@@ -896,7 +896,7 @@ const ExportEngine = {
     }
 
     const cleanLabel = (periodLabel || 'Summary').replace(/[^a-zA-Z0-9_-]/g, '_');
-    const fileName = `Siraazhi_Product_Sales_${cleanLabel}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    const fileName = `Farm2Bill_Product_Sales_${cleanLabel}_${new Date().toISOString().slice(0, 10)}.xlsx`;
     XLSX.writeFile(wb, fileName);
   },
 

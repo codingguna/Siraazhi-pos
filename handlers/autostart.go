@@ -51,7 +51,7 @@ func resolveExecutablePath() (string, bool) {
 	if programFiles == "" {
 		programFiles = `C:\Program Files`
 	}
-	installedExe := filepath.Join(programFiles, "SiraazhiPOS", "siraazhi-pos.exe")
+	installedExe := filepath.Join(programFiles, "Farm2Bill", "Farm2Bill.exe")
 	if fi, err := os.Stat(installedExe); err == nil && fi.Size() > 0 {
 		return installedExe, true
 	}
@@ -60,7 +60,7 @@ func resolveExecutablePath() (string, bool) {
 	if err == nil {
 		return curExe, false
 	}
-	return "siraazhi-pos.exe", false
+	return "Farm2Bill.exe", false
 }
 
 // resolveDatabasePath locates pos.db in AppData or ProgramData.
@@ -81,9 +81,11 @@ func resolveDatabasePath() string {
 
 	programData := os.Getenv("ProgramData")
 	if programData != "" {
-		pDataDb := filepath.Join(programData, "SiraazhiPOS", "data", "pos.db")
-		if fi, err := os.Stat(pDataDb); err == nil && fi.Size() > 0 {
-			return pDataDb
+		for _, folder := range []string{"Farm2Bill", "SiraazhiPOS"} {
+			pDataDb := filepath.Join(programData, folder, "data", "pos.db")
+			if fi, err := os.Stat(pDataDb); err == nil && fi.Size() > 0 {
+				return pDataDb
+			}
 		}
 	}
 
@@ -97,7 +99,7 @@ func QueryAutoStart() (bool, string, string) {
 	}
 
 	// Check HKCU Run key (authoritative for current user and Task Manager)
-	cmd := exec.Command("reg", "query", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "SiraazhiPOS")
+	cmd := exec.Command("reg", "query", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "Farm2Bill")
 	hideCmdWindow(cmd)
 	out, err := cmd.CombinedOutput()
 	if err == nil && len(out) > 0 {
@@ -116,7 +118,7 @@ func QueryAutoStart() (bool, string, string) {
 func parseRegValue(output string) string {
 	for _, line := range strings.Split(output, "\n") {
 		line = strings.TrimSpace(line)
-		if strings.HasPrefix(line, "SiraazhiPOS") {
+		if strings.HasPrefix(line, "Farm2Bill") || strings.HasPrefix(line, "SiraazhiPOS") {
 			parts := strings.SplitN(line, "REG_SZ", 2)
 			if len(parts) == 2 {
 				return strings.TrimSpace(parts[1])
@@ -137,15 +139,19 @@ func SetAutoStart(enabled bool, mode string) error {
 	}
 
 	// Always remove any legacy HKLM entry so Windows Task Manager never shows duplicate entries
-	delHKLM := exec.Command("reg", "delete", `HKLM\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "SiraazhiPOS", "/f")
-	hideCmdWindow(delHKLM)
-	_ = delHKLM.Run()
+	for _, k := range []string{"Farm2Bill", "SiraazhiPOS"} {
+		delHKLM := exec.Command("reg", "delete", `HKLM\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", k, "/f")
+		hideCmdWindow(delHKLM)
+		_ = delHKLM.Run()
+	}
 
 	if !enabled {
 		// Remove from HKCU
-		delHKCU := exec.Command("reg", "delete", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "SiraazhiPOS", "/f")
-		hideCmdWindow(delHKCU)
-		_ = delHKCU.Run()
+		for _, k := range []string{"Farm2Bill", "SiraazhiPOS"} {
+			delHKCU := exec.Command("reg", "delete", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", k, "/f")
+			hideCmdWindow(delHKCU)
+			_ = delHKCU.Run()
+		}
 		return nil
 	}
 
@@ -169,7 +175,7 @@ func SetAutoStart(enabled bool, mode string) error {
 	}
 
 	// Register in HKCU\Software\Microsoft\Windows\CurrentVersion\Run
-	cmd := exec.Command("reg", "add", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "SiraazhiPOS", "/t", "REG_SZ", "/d", cmdStr, "/f")
+	cmd := exec.Command("reg", "add", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "Farm2Bill", "/t", "REG_SZ", "/d", cmdStr, "/f")
 	hideCmdWindow(cmd)
 	output, err := cmd.CombinedOutput()
 	if err != nil {

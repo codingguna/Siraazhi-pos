@@ -1,14 +1,13 @@
 ; =====================================================================
-; Siraazhi Pro POS™ — Professional Windows Setup Script (Inno Setup)
+; Farm2Bill — Professional Windows Setup Script (Inno Setup)
 ; Unified Standard Installer & Maintenance Engine for Windows 10 & 11 (64-bit)
-; Modeled after BioVault™ Standard Deployment Pipeline
 ; =====================================================================
 
-#define MyAppName "Siraazhi Pro POS"
+#define MyAppName "Farm2Bill"
 #define MyAppVersion "1.1.0"
-#define MyAppPublisher "Vanur Farmer Producer Company Limited"
-#define MyAppURL "https://siraazhi.netlify.app"
-#define MyAppExeName "siraazhi-pos.exe"
+#define MyAppPublisher "Farm2Bill"
+#define MyAppURL "https://github.com/codingguna/Siraazhi-pos"
+#define MyAppExeName "Farm2Bill.exe"
 #define MyAppId "{E681C49B-5A38-4F2E-9D4A-3C981452D120}"
 
 [Setup]
@@ -19,7 +18,7 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
-DefaultDirName={autopf}\SiraazhiPOS
+DefaultDirName={autopf}\Farm2Bill
 DefaultGroupName={#MyAppName}
 PrivilegesRequired=admin
 PrivilegesRequiredOverridesAllowed=dialog
@@ -28,7 +27,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 SetupIconFile=app.ico
 UninstallDisplayIcon={app}\app.ico
 OutputDir=output
-OutputBaseFilename=SiraazhiPOS_Setup_v1.0.0
+OutputBaseFilename=Farm2Bill_Setup_v1.1.0
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
@@ -41,17 +40,17 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
-Name: "autostart"; Description: "Automatically start Siraazhi POS background service when Windows starts"; GroupDescription: "Windows Integration"
+Name: "autostart"; Description: "Automatically start Farm2Bill background service when Windows starts"; GroupDescription: "Windows Integration"
 
 [Dirs]
 ; Protected data directories for SQLite database and automatic daily backups
 ; Explicitly grant Full Control to all users so non-admin boot runs never hit "readonly database (8)"
-Name: "{commonappdata}\SiraazhiPOS"; Permissions: users-full; Flags: uninsneveruninstall
-Name: "{commonappdata}\SiraazhiPOS\data"; Permissions: users-full; Flags: uninsneveruninstall
-Name: "{commonappdata}\SiraazhiPOS\backups"; Permissions: users-full; Flags: uninsneveruninstall
+Name: "{commonappdata}\Farm2Bill"; Permissions: users-full; Flags: uninsneveruninstall
+Name: "{commonappdata}\Farm2Bill\data"; Permissions: users-full; Flags: uninsneveruninstall
+Name: "{commonappdata}\Farm2Bill\backups"; Permissions: users-full; Flags: uninsneveruninstall
 
 [Files]
-Source: "siraazhi-pos.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "Farm2Bill.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "start_silent.vbs"; DestDir: "{app}"; Flags: ignoreversion
 Source: "README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "app.ico"; DestDir: "{app}"; Flags: ignoreversion
@@ -64,15 +63,15 @@ Type: files; Name: "{userprograms}\Siraazhi Pro POS.lnk"
 Type: files; Name: "{userprograms}\SiraazhiPOS\Siraazhi Pro POS.lnk"
 
 [Icons]
-Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Parameters: "-port 8080 -db ""{commonappdata}\SiraazhiPOS\data\pos.db"""; IconFilename: "{app}\app.ico"
+Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Parameters: "-port 8080 -db ""{commonappdata}\Farm2Bill\data\pos.db"""; IconFilename: "{app}\app.ico"
 Name: "{group}\Uninstall {#MyAppName}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Parameters: "-port 8080 -db ""{commonappdata}\SiraazhiPOS\data\pos.db"""; IconFilename: "{app}\app.ico"; Tasks: desktopicon
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Parameters: "-port 8080 -db ""{commonappdata}\Farm2Bill\data\pos.db"""; IconFilename: "{app}\app.ico"; Tasks: desktopicon
 
 [Registry]
-Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "SiraazhiPOS"; ValueData: """{app}\{#MyAppExeName}"" -headless -port 8080 -db ""{commonappdata}\SiraazhiPOS\data\pos.db"""; Flags: uninsdeletevalue; Tasks: autostart
+Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "Farm2Bill"; ValueData: """{app}\{#MyAppExeName}"" -headless -port 8080 -db ""{commonappdata}\Farm2Bill\data\pos.db"""; Flags: uninsdeletevalue; Tasks: autostart
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Parameters: "-port 8080 -db ""{commonappdata}\SiraazhiPOS\data\pos.db"""; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent runascurrentuser
+Filename: "{app}\{#MyAppExeName}"; Parameters: "-port 8080 -db ""{commonappdata}\Farm2Bill\data\pos.db"""; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent runascurrentuser
 
 [UninstallRun]
 ; Terminate processes before file removal
@@ -113,7 +112,7 @@ var
 begin
   if CurUninstallStep = usPostUninstall then
   begin
-    DataDir := ExpandConstant('{commonappdata}\SiraazhiPOS\data');
+    DataDir := ExpandConstant('{commonappdata}\Farm2Bill\data');
     if DirExists(DataDir) then
     begin
       DelChoice := MsgBox('Do you also want to DELETE all sales records, customer bills, and product database in ' + DataDir + '?'#13#10#13#10 +
@@ -121,7 +120,7 @@ begin
                           mbConfirmation, MB_YESNO);
       if DelChoice = IDYES then
       begin
-        DelTree(ExpandConstant('{commonappdata}\SiraazhiPOS'), True, True, True);
+        DelTree(ExpandConstant('{commonappdata}\Farm2Bill'), True, True, True);
       end;
     end;
   end;

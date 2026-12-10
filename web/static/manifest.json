@@ -1,7 +1,7 @@
 {
-  "name": "Siraazhi Pro POS",
-  "short_name": "Siraazhi POS",
-  "description": "Vanur Farmer Producer Company Ltd — Billing, Inventory & Multi-Print Suite",
+  "name": "Farm2Bill",
+  "short_name": "Farm2Bill",
+  "description": "Farm2Bill — Farmer Producer Company Billing, Inventory & Multi-Print Suite",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

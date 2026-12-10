@@ -800,7 +800,7 @@ func PrintTestSlipGDI(printerName, paperSize, orientation, colorMode string, s *
 	}
 	defer procDeleteDC.Call(hdc)
 
-	pDocName, _ := syscall.UTF16PtrFromString("Siraazhi POS Test Slip")
+	pDocName, _ := syscall.UTF16PtrFromString("Farm2Bill Test Slip")
 	docInfo := DOCINFOW{
 		cbSize:      int32(unsafe.Sizeof(DOCINFOW{})),
 		lpszDocName: pDocName,

@@ -94,7 +94,7 @@ func main() {
 	}
 
 	fmt.Println("==================================================================")
-	fmt.Println("  Siraazhi Pro POS — Vanur Farmer Producer Company Limited")
+	fmt.Println("  Farm2Bill — Farmer Producer Company Billing & Inventory Suite")
 	fmt.Println("  Enterprise Billing, Multi-Printer, Inventory & GST Suite")
 	fmt.Println("==================================================================")
 	fmt.Printf(" [Database] Loading SQLite: %s\n", actualDBPath)
@@ -299,16 +299,15 @@ func openNativeAppWindow(url string) {
 	_ = cmd.Start()
 }
 
-// resolveCanonicalDatabasePath returns the persistent SQLite database path for Siraazhi Pro POS.
-// It prioritizes %ProgramData%\SiraazhiPOS\data\pos.db as the single machine-wide canonical database.
-// If legacy or secondary databases exist in %APPDATA% or local execution directory, it automatically
-// migrates and unifies them into the canonical path so no bills or products are ever lost.
+// resolveCanonicalDatabasePath returns the persistent SQLite database path for Farm2Bill.
+// It prioritizes %ProgramData%\Farm2Bill\data\pos.db as the single machine-wide canonical database.
+// If legacy SiraazhiPOS or local databases exist, it automatically migrates them into the canonical path.
 func resolveCanonicalDatabasePath(execDir string) string {
 	programData := os.Getenv("ProgramData")
 	if programData == "" {
 		programData = `C:\ProgramData`
 	}
-	canonicalDir := filepath.Join(programData, "SiraazhiPOS", "data")
+	canonicalDir := filepath.Join(programData, "Farm2Bill", "data")
 	canonicalDB := filepath.Join(canonicalDir, "pos.db")
 	_ = os.MkdirAll(canonicalDir, 0755)
 
@@ -318,9 +317,14 @@ func resolveCanonicalDatabasePath(execDir string) string {
 	}
 
 	appData := os.Getenv("APPDATA")
-	candidates := []string{}
+	candidates := []string{
+		filepath.Join(programData, "SiraazhiPOS", "data", "pos.db"),
+	}
 	if appData != "" {
-		candidates = append(candidates, filepath.Join(appData, "SiraazhiPOS", "data", "pos.db"))
+		candidates = append(candidates,
+			filepath.Join(appData, "Farm2Bill", "data", "pos.db"),
+			filepath.Join(appData, "SiraazhiPOS", "data", "pos.db"),
+		)
 	}
 	candidates = append(candidates, filepath.Join(execDir, "data", "pos.db"))
 
