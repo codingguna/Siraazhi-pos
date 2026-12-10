@@ -118,7 +118,7 @@ func QueryAutoStart() (bool, string, string) {
 func parseRegValue(output string) string {
 	for _, line := range strings.Split(output, "\n") {
 		line = strings.TrimSpace(line)
-		if strings.HasPrefix(line, "Farm2Bill") || strings.HasPrefix(line, "SiraazhiPOS") {
+		if strings.HasPrefix(line, "Farm2Bill") {
 			parts := strings.SplitN(line, "REG_SZ", 2)
 			if len(parts) == 2 {
 				return strings.TrimSpace(parts[1])
@@ -138,20 +138,16 @@ func SetAutoStart(enabled bool, mode string) error {
 		return fmt.Errorf("Windows auto-startup is only supported on Windows operating systems")
 	}
 
-	// Always remove any legacy HKLM entry so Windows Task Manager never shows duplicate entries
-	for _, k := range []string{"Farm2Bill", "SiraazhiPOS"} {
-		delHKLM := exec.Command("reg", "delete", `HKLM\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", k, "/f")
-		hideCmdWindow(delHKLM)
-		_ = delHKLM.Run()
-	}
+	// Always remove any legacy HKLM Farm2Bill entry so Windows Task Manager never shows duplicate entries
+	delHKLM := exec.Command("reg", "delete", `HKLM\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "Farm2Bill", "/f")
+	hideCmdWindow(delHKLM)
+	_ = delHKLM.Run()
 
 	if !enabled {
 		// Remove from HKCU
-		for _, k := range []string{"Farm2Bill", "SiraazhiPOS"} {
-			delHKCU := exec.Command("reg", "delete", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", k, "/f")
-			hideCmdWindow(delHKCU)
-			_ = delHKCU.Run()
-		}
+		delHKCU := exec.Command("reg", "delete", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "Farm2Bill", "/f")
+		hideCmdWindow(delHKCU)
+		_ = delHKCU.Run()
 		return nil
 	}
 

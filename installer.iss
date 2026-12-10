@@ -8,10 +8,10 @@
 #define MyAppPublisher "Farm2Bill"
 #define MyAppURL "https://github.com/codingguna/Siraazhi-pos"
 #define MyAppExeName "Farm2Bill.exe"
-#define MyAppId "{E681C49B-5A38-4F2E-9D4A-3C981452D120}"
+#define MyAppId "{F2B10E4A-8C3D-4B9E-9A12-7D4F6E2B1001}"
 
 [Setup]
-AppId={{E681C49B-5A38-4F2E-9D4A-3C981452D120}}
+AppId={{F2B10E4A-8C3D-4B9E-9A12-7D4F6E2B1001}}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
@@ -56,11 +56,9 @@ Source: "README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "app.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [InstallDelete]
-; Clean up old divergent shortcuts from previous versions so only one unified shortcut exists
-Type: files; Name: "{commonprograms}\Siraazhi Pro POS.lnk"
-Type: files; Name: "{commonprograms}\SiraazhiPOS\Siraazhi Pro POS.lnk"
-Type: files; Name: "{userprograms}\Siraazhi Pro POS.lnk"
-Type: files; Name: "{userprograms}\SiraazhiPOS\Siraazhi Pro POS.lnk"
+; Clean up any old Farm2Bill shortcuts on upgrade
+Type: files; Name: "{commonprograms}\Farm2Bill.lnk"
+Type: files; Name: "{userprograms}\Farm2Bill.lnk"
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Parameters: "-port 8080 -db ""{commonappdata}\Farm2Bill\data\pos.db"""; IconFilename: "{app}\app.ico"
