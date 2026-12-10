@@ -228,7 +228,10 @@ func main() {
 	}
 	fmt.Println("==================================================================")
 
-	// 6. Automatically open dedicated Native Desktop Window on host PC if not running headless
+	// 6. Start Windows System Tray icon (stays active even when UI window is closed)
+	startSystemTray(execDir, localURL, *port)
+
+	// 7. Automatically open dedicated Native Desktop Window on host PC if not running headless
 	if !*headless {
 		go func() {
 			time.Sleep(600 * time.Millisecond)
