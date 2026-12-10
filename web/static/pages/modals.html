@@ -701,4 +701,69 @@
     </div>
   </div>
 
+  <!-- First-Run FPO Onboarding Wizard Modal -->
+  <div class="modal-overlay" id="fpoOnboardingModal" style="z-index:2100;">
+    <div class="modal-card" style="max-width:620px; max-height:92vh; overflow-y:auto;">
+      <div class="modal-header" style="background:linear-gradient(135deg,#15803d,#166534); color:#fff; border-radius:10px 10px 0 0;">
+        <h3 style="margin:0; color:#fff;">🌾 FPO First-Time Setup Wizard</h3>
+        <button type="button" class="close-btn" id="btnCloseOnboarding" onclick="closeOnboardingWizard()" style="color:#fff;">✕</button>
+      </div>
+      <div class="modal-body" style="padding:18px 20px;">
+        <p style="margin:0 0 12px 0; font-size:13px; color:#475569;">
+          Configure your Farmer Producer Company details once. These appear automatically on all printed bills, A4 invoices, and UPI QR codes.
+        </p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group" style="grid-column:span 2; margin-bottom:0;">
+            <label>FPO Legal Company Name *</label>
+            <input type="text" id="obCompanyName" placeholder="e.g. Cauvery Delta Farmer Producer Company Ltd">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Store / Brand Name</label>
+            <input type="text" id="obBrandEn" placeholder="e.g. Cauvery Fresh">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Invoice Bill Prefix *</label>
+            <input type="text" id="obBillPrefix" placeholder="e.g. CFPC">
+          </div>
+          <div class="form-group" style="grid-column:span 2; margin-bottom:0;">
+            <label>Shop Address</label>
+            <input type="text" id="obAddress" placeholder="Village, Taluk, District, Tamil Nadu">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Phone Number</label>
+            <input type="text" id="obPhone" placeholder="e.g. 9876543210">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>GSTIN (Optional)</label>
+            <input type="text" id="obGstin" placeholder="e.g. 33AABCC1234D1Z5">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>FSSAI Lic. No (Optional)</label>
+            <input type="text" id="obFssai" placeholder="14-digit FSSAI number">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>UPI ID for Bill Payment QR (Optional)</label>
+            <input type="text" id="obUpiId" placeholder="e.g. fponame@okaxis">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>New Master Admin PIN * (min 4 digits)</label>
+            <input type="password" id="obMasterPin" placeholder="Change default 1234">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Primary Store Logo (Optional)</label>
+            <input type="file" id="obLogoInput" accept="image/*" style="font-size:12px;">
+          </div>
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; margin-top:14px; font-size:12.5px; color:#334155; cursor:pointer; background:#f8fafc; padding:8px 10px; border-radius:6px; border:1px solid #e2e8f0;">
+          <input type="checkbox" id="obClearSampleProducts">
+          <span>Start with a <b>clean empty product catalog</b> (uncheck to keep sample oil products for testing)</span>
+        </label>
+      </div>
+      <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px; padding:12px 20px; border-top:1px solid #e2e8f0;">
+        <button type="button" class="btn btn-outline" onclick="closeOnboardingWizard()">Skip for Now</button>
+        <button type="button" class="btn btn-primary" onclick="saveOnboardingWizard()" style="background:#15803d; border-color:#15803d;">✅ Save &amp; Start Billing</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toastNotificationContainer" class="toast-container"></div>

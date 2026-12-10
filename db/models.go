@@ -87,6 +87,9 @@ type Settings struct {
 	// Windows Boot Auto-Startup
 	AutoStartup     bool   `json:"autoStartup"`     // Automatically start on Windows boot
 	AutoStartupMode string `json:"autoStartupMode"` // "window" (default) or "headless"
+
+	// Multi-FPO Onboarding
+	OnboardingCompleted bool `json:"onboardingCompleted"` // True once first-run FPO setup wizard is completed
 }
 
 // Product represents an individual inventory SKU in the store catalog.

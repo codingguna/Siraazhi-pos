@@ -11,6 +11,11 @@
               </select>
             </div>
             <button class="btn btn-outline" onclick="openManageCategoriesModal()">📁 Manage Categories</button>
+            <button class="btn btn-outline" onclick="downloadProductCSVTemplate()" title="Download sample CSV template for bulk product import">📥 CSV Template</button>
+            <label class="btn btn-outline" style="cursor:pointer; margin:0;" title="Bulk import products from CSV">
+              📤 Import CSV
+              <input type="file" id="productCsvInput" accept=".csv" onchange="importProductsCSV(this)" style="display:none;">
+            </label>
             <button class="btn btn-primary" onclick="openProductModal()">+ Add New Product</button>
             <button class="btn btn-outline" onclick="openAdjustModal()">⚖ Quick Stock Adjust</button>
           </div>

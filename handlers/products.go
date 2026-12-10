@@ -28,10 +28,14 @@
 package handlers
 
 import (
+	"encoding/csv"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"siraazhi-pos/db"
+	"strconv"
 	"strings"
+	"time"
 )
 
 // HandleProducts handles GET /api/products and POST /api/products.
@@ -117,4 +121,124 @@ func HandleProductByBarcode(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	JSON(w, http.StatusOK, p)
+}
+
+// HandleProductsImportCSV handles POST /api/products/import to bulk-import products from CSV text.
+func HandleProductsImportCSV(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		ErrorJSON(w, http.StatusMethodNotAllowed, "Method not allowed")
+		return
+	}
+	var req struct {
+		CSV string `json:"csv"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || strings.TrimSpace(req.CSV) == "" {
+		ErrorJSON(w, http.StatusBadRequest, "CSV content is required")
+		return
+	}
+
+	reader := csv.NewReader(strings.NewReader(strings.TrimPrefix(req.CSV, "\uFEFF")))
+	reader.TrimLeadingSpace = true
+	rows, err := reader.ReadAll()
+	if err != nil || len(rows) < 2 {
+		ErrorJSON(w, http.StatusBadRequest, "Invalid CSV or missing data rows (expected header + at least 1 row)")
+		return
+	}
+
+	headerIdx := map[string]int{}
+	for i, col := range rows[0] {
+		key := strings.ToLower(strings.TrimSpace(col))
+		key = strings.ReplaceAll(key, " ", "")
+		key = strings.ReplaceAll(key, "_", "")
+		headerIdx[key] = i
+	}
+	colVal := func(row []string, keys ...string) string {
+		for _, k := range keys {
+			if idx, ok := headerIdx[k]; ok && idx < len(row) {
+				return strings.TrimSpace(row[idx])
+			}
+		}
+		return ""
+	}
+	parseNum := func(val string, def float64) float64 {
+		if val == "" {
+			return def
+		}
+		n, err := strconv.ParseFloat(val, 64)
+		if err != nil {
+			return def
+		}
+		return n
+	}
+
+	imported := 0
+	skipped := 0
+	for i, row := range rows[1:] {
+		nameEn := colVal(row, "nameen", "name", "productname", "itemname")
+		price := parseNum(colVal(row, "price", "rate", "sellingprice"), 0)
+		if nameEn == "" || price <= 0 {
+			skipped++
+			continue
+		}
+		id := colVal(row, "id", "sku")
+		if id == "" {
+			slug := strings.ToLower(strings.ReplaceAll(nameEn, " ", ""))
+			if len(slug) > 12 {
+				slug = slug[:12]
+			}
+			id = fmt.Sprintf("imp_%s_%d_%d", slug, time.Now().Unix()%10000, i+1)
+		}
+		cat := colVal(row, "category", "cat")
+		if cat == "" {
+			cat = "General"
+		}
+		unit := colVal(row, "unit", "uom")
+		if unit == "" {
+			unit = "Pcs"
+		}
+		mrp := parseNum(colVal(row, "mrp"), price)
+		p := db.Product{
+			ID:         id,
+			Category:   cat,
+			CategoryTa: colVal(row, "categoryta"),
+			Variant:    colVal(row, "variant", "size", "pack"),
+			NameEn:     nameEn,
+			NameTa:     colVal(row, "nameta", "tamilname"),
+			HSN:        colVal(row, "hsn", "hsncode"),
+			Barcode:    colVal(row, "barcode", "ean"),
+			GSTPct:     parseNum(colVal(row, "gstpct", "gst", "tax"), 0),
+			Price:      price,
+			MRP:        mrp,
+			Stock:      parseNum(colVal(row, "stock", "qty", "openingstock"), 0),
+			LowAlert:   parseNum(colVal(row, "lowalert", "minstock"), 5),
+			Unit:       unit,
+		}
+		if err := db.SaveProduct(p); err != nil {
+			skipped++
+			continue
+		}
+		imported++
+	}
+	JSON(w, http.StatusOK, map[string]interface{}{
+		"ok":       true,
+		"imported": imported,
+		"skipped":  skipped,
+	})
+}
+
+// HandleProductsClearSample handles POST /api/products/clear-sample to wipe starter products when no bills exist.
+func HandleProductsClearSample(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		ErrorJSON(w, http.StatusMethodNotAllowed, "Method not allowed")
+		return
+	}
+	cleared, err := db.ClearProductsIfNoBills()
+	if err != nil {
+		ErrorJSON(w, http.StatusInternalServerError, "Failed to clear sample catalog: "+err.Error())
+		return
+	}
+	JSON(w, http.StatusOK, map[string]interface{}{
+		"ok":      true,
+		"cleared": cleared,
+	})
 }

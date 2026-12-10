@@ -352,24 +352,25 @@ func seedDefaults() error {
 	}
 	if count == 0 {
 		defSettings := Settings{
-			CompanyName:    "VANUR FARMER PRODUCER COMPANY LIMITED",
-			BrandEn:        "Siraazhi",
-			BrandTa:        "சீராழி",
-			Tagline:        "Pure Traditional Marachekku Oils",
-			Address:        "Thailapuram Village, Vanur, Villupuram, Tamil Nadu",
-			Phone:          "9876543210",
-			Fssai:          "12423031000494",
-			Gstin:          "",
-			GstDefaultOn:   true,
-			GstDefaultPct:  5,
-			BillPrefix:     "VFPC",
-			FinancialYear:  "2026-27",
-			FooterNoteEn:   "Thank you! Visit again.",
-			FooterNoteTa:   "நன்றி! மீண்டும் வருக!",
-			PayModes:       []string{"Cash", "UPI", "Card", "Credit"},
-			ThermalSize:    "80mm",
-			DefaultPrinter: "80mm",
-			MasterPin:      "1234",
+			CompanyName:         "Farmer Producer Company",
+			BrandEn:             "FPO Store",
+			BrandTa:             "",
+			Tagline:             "Farm-Fresh Producer Goods",
+			Address:             "",
+			Phone:               "",
+			Fssai:               "",
+			Gstin:               "",
+			GstDefaultOn:        true,
+			GstDefaultPct:       5,
+			BillPrefix:          "FPO",
+			FinancialYear:       "2026-27",
+			FooterNoteEn:        "Thank you! Visit again.",
+			FooterNoteTa:        "நன்றி! மீண்டும் வருக!",
+			PayModes:            []string{"Cash", "UPI", "Card", "Credit"},
+			ThermalSize:         "80mm",
+			DefaultPrinter:      "80mm",
+			MasterPin:           "1234",
+			OnboardingCompleted: false,
 		}
 		data, _ := json.Marshal(defSettings)
 		_, err := DB.Exec("INSERT INTO settings (id, data) VALUES (1, ?)", string(data))
@@ -474,6 +475,10 @@ func GetSettings() (Settings, error) {
 	err = json.Unmarshal([]byte(raw), &s)
 	if strings.TrimSpace(s.MasterPin) == "" {
 		s.MasterPin = "1234"
+	}
+	// Preserve seamless upgrade for existing Vanur FPCL installations
+	if !s.OnboardingCompleted && strings.Contains(strings.ToUpper(s.CompanyName), "VANUR FARMER") {
+		s.OnboardingCompleted = true
 	}
 	s.BrandTa = cleanTamilBrand(s.BrandTa)
 	s.FooterNoteTa = cleanTamilFooter(s.FooterNoteTa)
@@ -2766,4 +2771,71 @@ func StartAutoBackupScheduler(stopChan <-chan struct{}) {
 			}
 		}
 	}()
+}
+
+// ClearProductsIfNoBills removes starter sample products only if no bills have been created yet.
+func ClearProductsIfNoBills() (bool, error) {
+	if DB == nil {
+		return false, fmt.Errorf("database not initialized")
+	}
+	var billCount int
+	if err := DB.QueryRow("SELECT COUNT(*) FROM bills").Scan(&billCount); err != nil {
+		return false, err
+	}
+	if billCount > 0 {
+		return false, nil
+	}
+	if _, err := DB.Exec("DELETE FROM products"); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+// GetDiagnostics returns system health, DB write status, backup status, and security checks.
+func GetDiagnostics() map[string]interface{} {
+	res := map[string]interface{}{
+		"dbPath": currentDBPath,
+	}
+	if DB == nil {
+		res["dbWritable"] = false
+		res["dbError"] = "database not initialized"
+		return res
+	}
+
+	// Test DB write capability safely via meta ping
+	_, err := DB.Exec("INSERT OR REPLACE INTO meta (key, val) VALUES ('diag_ping', ?)", time.Now().Format(time.RFC3339))
+	res["dbWritable"] = err == nil
+	if err != nil {
+		res["dbError"] = err.Error()
+	}
+
+	var prodCount, billCount, custCount int
+	_ = DB.QueryRow("SELECT COUNT(*) FROM products").Scan(&prodCount)
+	_ = DB.QueryRow("SELECT COUNT(*) FROM bills").Scan(&billCount)
+	_ = DB.QueryRow("SELECT COUNT(*) FROM customers").Scan(&custCount)
+	res["productsCount"] = prodCount
+	res["billsCount"] = billCount
+	res["customersCount"] = custCount
+
+	lastBackup, primaryDir, backupCount := GetBackupStatus()
+	res["lastBackup"] = lastBackup
+	res["backupDir"] = primaryDir
+	res["backupCount"] = backupCount
+
+	s, _ := GetSettings()
+	res["onboardingCompleted"] = s.OnboardingCompleted
+	res["usingDefaultPin"] = strings.TrimSpace(GetMasterPin()) == "1234"
+	res["secondaryBackupDir"] = strings.TrimSpace(s.SecondaryBackupDir)
+	if secDir := strings.TrimSpace(s.SecondaryBackupDir); secDir != "" {
+		secOK := false
+		if mkErr := os.MkdirAll(secDir, 0755); mkErr == nil {
+			probe := filepath.Join(secDir, ".siraazhi_write_probe")
+			if wErr := os.WriteFile(probe, []byte("ok"), 0644); wErr == nil {
+				_ = os.Remove(probe)
+				secOK = true
+			}
+		}
+		res["secondaryBackupWritable"] = secOK
+	}
+	return res
 }

@@ -26,11 +26,10 @@ const SIRAAZHI_LOGO_BASE64 = '/assets/siraazhi-logo.jpg';
 const VFPCL_LOGO_BASE64 = '/assets/vfpcl-logo.jpg';
 
 function getStoreLogos(s) {
-  let primary = (s && s.logoPrimary) || VFPCL_LOGO_BASE64;
+  let primary = (s && s.logoPrimary) || '';
   let secondary = (s && s.logoSecondary) || '';
-  if (s && s.logoPrimary && !s.logoSecondary) {
-    secondary = '';
-  } else if (!s || (!s.logoPrimary && !s.logoSecondary)) {
+  if (!primary && !secondary && s && (s.companyName || '').toUpperCase().includes('VANUR FARMER')) {
+    primary = VFPCL_LOGO_BASE64;
     secondary = SIRAAZHI_LOGO_BASE64;
   }
   return { primary, secondary };
@@ -39,7 +38,7 @@ const PrintEngine = {
   cleanBrandTa(s) {
     const val = (s && s.brandTa) || '';
     if (!val || val.includes('?') || val.includes('à®') || val.includes('à¯') || /[\u0080-\u00ff]/.test(val)) {
-      return 'சீராழி';
+      return '';
     }
     return val;
   },
@@ -186,12 +185,12 @@ const PrintEngine = {
         })() +
         `
         <div class="center">
-          <div class="header-title">${s.companyName || 'VANUR FARMER PRODUCER COMPANY LTD'}</div>
-          <div class="header-title brand-title" style="font-size:16px; color:#15803d; font-weight:800; margin-top:2px;">${s.brandEn || 'Siraazhi'} (${this.cleanBrandTa(s)})</div>
-          <div class="header-sub">${s.tagline || 'Pure Traditional chekku Oils'}</div>
-          <div class="header-sub">${s.address || 'Vanur, Villupuram, Tamil Nadu'}</div>
-          <div class="header-sub">Ph: ${s.phone || '-'} | FSSAI: ${s.fssai || '-'}</div>
-          ${(s.gstin || '33AAJCV1242R1ZY') ? `<div class="header-sub bold">GSTIN: ${s.gstin || '33AAJCV1242R1ZY'}</div>` : ''}
+          <div class="header-title">${s.companyName || 'FARMER PRODUCER COMPANY'}</div>
+          ${(s.brandEn || this.cleanBrandTa(s)) ? `<div class="header-title brand-title" style="font-size:16px; color:#15803d; font-weight:800; margin-top:2px;">${s.brandEn || ''}${this.cleanBrandTa(s) ? ` (${this.cleanBrandTa(s)})` : ''}</div>` : ''}
+          ${s.tagline ? `<div class="header-sub">${s.tagline}</div>` : ''}
+          ${s.address ? `<div class="header-sub">${s.address}</div>` : ''}
+          ${(s.phone || s.fssai) ? `<div class="header-sub">${s.phone ? `Ph: ${s.phone}` : ''}${s.phone && s.fssai ? ' | ' : ''}${s.fssai ? `FSSAI: ${s.fssai}` : ''}</div>` : ''}
+          ${s.gstin ? `<div class="header-sub bold">GSTIN: ${s.gstin}</div>` : ''}
           <div class="dashed-line"></div>
           <div class="bold" style="font-size:13px;">${bill.gstOn ? 'TAX INVOICE' : 'CASH RECEIPT'}</div>
         </div>
@@ -234,9 +233,9 @@ const PrintEngine = {
         ${taxBreakdown}
 
         ${(() => {
-          const upiId = ((s && s.upiId) || 'vanurfpcl@fbl').trim();
+          const upiId = ((s && s.upiId) || '').trim();
           const billAmtNum = Number(bill.grandTotal || 0);
-          const upiPayload = this.buildUpiPayURI(upiId, s.companyName || s.brandEn || 'Siraazhi', billAmtNum, bill.billNo);
+          const upiPayload = this.buildUpiPayURI(upiId, s.companyName || s.brandEn || 'FPO Store', billAmtNum, bill.billNo);
           const upiQr = upiPayload ? this.generateQRDataURL(upiPayload) : '';
 
           const itemList = bill.items || [];
@@ -526,19 +525,19 @@ const PrintEngine = {
           <!-- Header Section: Left/Center Brand, Right Shop Contact -->
           <div class="header-block">
             <div class="header-left">
-              <h1 class="company-name">${s.companyName || 'VANUR FARMER PRODUCER COMPANY LIMITED'}</h1>
+              <h1 class="company-name">${s.companyName || 'FARMER PRODUCER COMPANY'}</h1>
               <div class="brand-line">
-                <span class="brand-en">${s.brandEn || 'Siraazhi'}</span>
-                <span class="brand-ta">(${this.cleanBrandTa(s)})</span>
-                <span class="tagline">— ${s.tagline || 'Pure Traditional Marachekku Oils'}</span>
+                ${s.brandEn ? `<span class="brand-en">${s.brandEn}</span>` : ''}
+                ${this.cleanBrandTa(s) ? `<span class="brand-ta">(${this.cleanBrandTa(s)})</span>` : ''}
+                ${s.tagline ? `<span class="tagline">— ${s.tagline}</span>` : ''}
               </div>
-              <div class="fssai-line">FSSAI Lic. No: <b>${s.fssai || '12423031000494'}</b></div>
+              ${s.fssai ? `<div class="fssai-line">FSSAI Lic. No: <b>${s.fssai}</b></div>` : ''}
             </div>
             <div class="header-right">
-              <div>${s.address || 'Vanur, Villupuram, Tamil Nadu'}</div>
-              <div><b>GSTIN:</b> ${s.gstin || '33AAJCV1242R1ZY'}</div>
-              <div><b>Phone:</b> ${s.phone || '9751680093'}</div>
-              <div><b>Email:</b> ${s.email || 'vanurfpc@gmail.com'}</div>
+              ${s.address ? `<div>${s.address}</div>` : ''}
+              ${s.gstin ? `<div><b>GSTIN:</b> ${s.gstin}</div>` : ''}
+              ${s.phone ? `<div><b>Phone:</b> ${s.phone}</div>` : ''}
+              ${s.email ? `<div><b>Email:</b> ${s.email}</div>` : ''}
             </div>
           </div>
 
@@ -670,11 +669,11 @@ const PrintEngine = {
               charCount += entry.length + 2;
             }
             const itemsSummary = itemLines.length ? `\nItems: ${itemLines.join('; ')}` : '';
-            const qrPayload = `${s.brandEn || 'Siraazhi'} | Bill:${bill.billNo || ''} | Date:${bill.date || ''} | Cust:${cust.name || 'Walk-in'}${itemsSummary}\nTotal:INR ${Number(bill.grandTotal || 0).toFixed(2)}${s.gstin ? ' | GSTIN:' + s.gstin : ''}`;
+            const qrPayload = `${s.brandEn || s.companyName || 'FPO Store'} | Bill:${bill.billNo || ''} | Date:${bill.date || ''} | Cust:${cust.name || 'Walk-in'}${itemsSummary}\nTotal:INR ${Number(bill.grandTotal || 0).toFixed(2)}${s.gstin ? ' | GSTIN:' + s.gstin : ''}`;
             const qrDataUrl = !isHalf ? this.generateQRDataURL(qrPayload) : '';
-            const upiId = ((s && s.upiId) || 'vanurfpcl@fbl').trim();
+            const upiId = ((s && s.upiId) || '').trim();
             const billAmtNum = Number(bill.grandTotal || 0);
-            const upiPayload = this.buildUpiPayURI(upiId, s.companyName || s.brandEn || 'Siraazhi', billAmtNum, bill.billNo);
+            const upiPayload = this.buildUpiPayURI(upiId, s.companyName || s.brandEn || 'FPO Store', billAmtNum, bill.billNo);
             const upiQrDataUrl = (!isHalf && upiPayload) ? this.generateQRDataURL(upiPayload) : '';
             if (!hasBank && !qrDataUrl && !upiQrDataUrl) return '';
             return `
@@ -723,7 +722,7 @@ const PrintEngine = {
               <span>Receiver's / Customer Signature</span>
             </div>
             <div class="auth-sign">
-              <div class="sign-company">For ${s.companyName || 'VANUR FARMER PRODUCER COMPANY LIMITED'}</div>
+              <div class="sign-company">For ${s.companyName || 'FARMER PRODUCER COMPANY'}</div>
               <div class="sign-line" style="margin-top:22px;"></div>
               <span>Authorised Signatory</span>
             </div>

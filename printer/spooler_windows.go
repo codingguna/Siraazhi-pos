@@ -1052,31 +1052,31 @@ func drawSingleInvoiceA4GDI(hdc uintptr, bill *db.Bill, s *db.Settings, startYmm
 	hBrushTaxH := createBrush(colorTaxGray)
 	hBrushBlack := createBrush(colorBlack)
 
-	companyName := "VANUR FARMER PRODUCER COMPANY LIMITED"
+	companyName := "FARMER PRODUCER COMPANY"
 	if s != nil && s.CompanyName != "" {
 		companyName = strings.ToUpper(s.CompanyName)
 	}
-	brandEn := "Siraazhi"
+	brandEn := ""
 	if s != nil && s.BrandEn != "" {
 		brandEn = s.BrandEn
 	}
-	brandTa := "சீராழி"
+	brandTa := ""
 	if s != nil && s.BrandTa != "" && !strings.Contains(s.BrandTa, "?") && !strings.Contains(s.BrandTa, "à®") && !strings.Contains(s.BrandTa, "à¯") {
 		brandTa = s.BrandTa
 	}
-	tagline := "Pure Traditional Marachekku Oils"
+	tagline := ""
 	if s != nil && s.Tagline != "" {
 		tagline = s.Tagline
 	}
-	address := "Thailapuram Village, Vanur, Villupuram, Tamil Nadu"
+	address := ""
 	if s != nil && s.Address != "" {
 		address = s.Address
 	}
-	phone := "9876543210"
+	phone := ""
 	if s != nil && s.Phone != "" {
 		phone = s.Phone
 	}
-	fssai := "12423031000494"
+	fssai := ""
 	if s != nil && s.Fssai != "" {
 		fssai = s.Fssai
 	}
@@ -1458,31 +1458,31 @@ func drawReceipt80mmGDI(hdc uintptr, bill *db.Bill, s *db.Settings) {
 
 	hPenDashed := createPen(PS_DASH, 1, colorBlack)
 
-	companyName := "VANUR FARMER PRODUCER COMPANY LIMITED"
+	companyName := "FARMER PRODUCER COMPANY"
 	if s != nil && s.CompanyName != "" {
 		companyName = strings.ToUpper(s.CompanyName)
 	}
-	brandEn := "Siraazhi"
+	brandEn := ""
 	if s != nil && s.BrandEn != "" {
 		brandEn = s.BrandEn
 	}
-	brandTa := "சீராழி"
+	brandTa := ""
 	if s != nil && s.BrandTa != "" && !strings.Contains(s.BrandTa, "?") && !strings.Contains(s.BrandTa, "à®") && !strings.Contains(s.BrandTa, "à¯") {
 		brandTa = s.BrandTa
 	}
-	tagline := "Pure Traditional Marachekku Oils"
+	tagline := ""
 	if s != nil && s.Tagline != "" {
 		tagline = s.Tagline
 	}
-	address := "Thailapuram Village, Vanur, Villupuram, Tamil Nadu"
+	address := ""
 	if s != nil && s.Address != "" {
 		address = s.Address
 	}
-	phone := "9876543210"
+	phone := ""
 	if s != nil && s.Phone != "" {
 		phone = s.Phone
 	}
-	fssai := "12423031000494"
+	fssai := ""
 	if s != nil && s.Fssai != "" {
 		fssai = s.Fssai
 	}
@@ -1507,21 +1507,40 @@ func drawReceipt80mmGDI(hdc uintptr, bill *db.Bill, s *db.Settings) {
 	// 1. Header
 	drawText(companyName, left, curY, right, curY+scaleY(4.5), fTitle80, colorBlack, DT_CENTER|DT_NOPREFIX)
 	curY += scaleY(4.8)
-	drawText(fmt.Sprintf("%s (%s)", brandEn, brandTa), left, curY, right, curY+scaleY(5.5), fBrand80, colorBlack, DT_CENTER|DT_NOPREFIX)
-	curY += scaleY(5.5)
-	drawText(tagline, left, curY, right, curY+scaleY(4), fSub80, colorBlack, DT_CENTER|DT_NOPREFIX)
-	curY += scaleY(4)
-	drawText(address, left, curY, right, curY+scaleY(4), fSub80, colorDarkGray, DT_CENTER|DT_NOPREFIX)
-	curY += scaleY(4)
-	drawText(fmt.Sprintf("Ph: %s | FSSAI: %s", phone, fssai), left, curY, right, curY+scaleY(4), fSub80, colorDarkGray, DT_CENTER|DT_NOPREFIX)
-	curY += scaleY(4)
-
-	companyGstin := "33AAJCV1242R1ZY"
-	if s != nil && s.Gstin != "" {
-		companyGstin = s.Gstin
+	if brandEn != "" || brandTa != "" {
+		brandLine := brandEn
+		if brandEn != "" && brandTa != "" {
+			brandLine = fmt.Sprintf("%s (%s)", brandEn, brandTa)
+		} else if brandTa != "" {
+			brandLine = brandTa
+		}
+		drawText(brandLine, left, curY, right, curY+scaleY(5.5), fBrand80, colorBlack, DT_CENTER|DT_NOPREFIX)
+		curY += scaleY(5.5)
 	}
-	drawText("GSTIN: "+companyGstin, left, curY, right, curY+scaleY(4), fBold80, colorBlack, DT_CENTER|DT_NOPREFIX)
-	curY += scaleY(4)
+	if tagline != "" {
+		drawText(tagline, left, curY, right, curY+scaleY(4), fSub80, colorBlack, DT_CENTER|DT_NOPREFIX)
+		curY += scaleY(4)
+	}
+	if address != "" {
+		drawText(address, left, curY, right, curY+scaleY(4), fSub80, colorDarkGray, DT_CENTER|DT_NOPREFIX)
+		curY += scaleY(4)
+	}
+	if phone != "" || fssai != "" {
+		var metaParts []string
+		if phone != "" {
+			metaParts = append(metaParts, "Ph: "+phone)
+		}
+		if fssai != "" {
+			metaParts = append(metaParts, "FSSAI: "+fssai)
+		}
+		drawText(strings.Join(metaParts, " | "), left, curY, right, curY+scaleY(4), fSub80, colorDarkGray, DT_CENTER|DT_NOPREFIX)
+		curY += scaleY(4)
+	}
+
+	if s != nil && strings.TrimSpace(s.Gstin) != "" {
+		drawText("GSTIN: "+strings.TrimSpace(s.Gstin), left, curY, right, curY+scaleY(4), fBold80, colorBlack, DT_CENTER|DT_NOPREFIX)
+		curY += scaleY(4)
+	}
 
 	drawLine(left, curY, right, curY, hPenDashed)
 	curY += scaleY(2)
@@ -1992,7 +2011,7 @@ func drawImageGDI(hdc uintptr, img image.Image, dstX, dstY, dstW, dstH int32) {
 }
 
 func drawStoreLogosGDI(hdc uintptr, s *db.Settings, boxX, boxY, boxW, boxH int32) {
-	primarySrc := "/assets/vfpcl-logo.jpg"
+	primarySrc := ""
 	secondarySrc := ""
 	if s != nil {
 		if s.LogoPrimary != "" {
@@ -2000,11 +2019,10 @@ func drawStoreLogosGDI(hdc uintptr, s *db.Settings, boxX, boxY, boxW, boxH int32
 			secondarySrc = s.LogoSecondary
 		} else if s.LogoSecondary != "" {
 			secondarySrc = s.LogoSecondary
-		} else {
+		} else if strings.Contains(strings.ToUpper(s.CompanyName), "VANUR FARMER") {
+			primarySrc = "/assets/vfpcl-logo.jpg"
 			secondarySrc = "/assets/siraazhi-logo.jpg"
 		}
-	} else {
-		secondarySrc = "/assets/siraazhi-logo.jpg"
 	}
 
 	var imgs []image.Image
@@ -2058,9 +2076,9 @@ func drawStoreLogosGDI(hdc uintptr, s *db.Settings, boxX, boxY, boxW, boxH int32
 }
 
 func buildBillQRPayloads(bill *db.Bill, s *db.Settings) (upiPayload string, verifyPayload string, upiID string) {
-	upiID = "vanurfpcl@fbl"
-	payeeName := "Siraazhi"
-	brandEn := "Siraazhi"
+	upiID = ""
+	payeeName := "FPO Store"
+	brandEn := "FPO Store"
 	companyGstin := ""
 	if s != nil {
 		if strings.TrimSpace(s.UpiID) != "" {

@@ -125,6 +125,8 @@ func main() {
 
 	// REST API Endpoints
 	mux.HandleFunc("/api/products", handlers.HandleProducts)
+	mux.HandleFunc("/api/products/import", handlers.HandleProductsImportCSV)
+	mux.HandleFunc("/api/products/clear-sample", handlers.HandleProductsClearSample)
 	mux.HandleFunc("/api/products/", handlers.HandleProductByID)
 	mux.HandleFunc("/api/products/barcode/", handlers.HandleProductByBarcode)
 
@@ -182,6 +184,7 @@ func main() {
 	mux.HandleFunc("/api/printers/test", handlers.HandlePrinterTest)
 	mux.HandleFunc("/api/print-direct", handlers.HandlePrintDirect)
 	mux.HandleFunc("/api/autostart", handlers.HandleAutoStart)
+	mux.HandleFunc("/api/diagnostics", handlers.HandleDiagnostics)
 
 	// Embedded static web frontend (//go:embed static/*)
 	mux.Handle("/", web.Handler())

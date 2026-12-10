@@ -335,6 +335,15 @@
             <button class="btn btn-primary" style="margin-top:10px; width:100%;" onclick="saveSettingsForm()">💾 Save All Configuration & Printer Properties</button>
           </div>
 
+          <h3 style="margin-top:25px;">🩺 System Health &amp; FPO Diagnostics</h3>
+          <div id="systemDiagnosticsBox" style="font-size:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px; margin-bottom:10px; line-height:1.6;">
+            Click "Run Health Check" to verify database, backups, printers, and security.
+          </div>
+          <div class="form-row">
+            <button type="button" class="btn btn-outline" onclick="loadSystemDiagnostics()">🩺 Run Health Check</button>
+            <button type="button" class="btn btn-outline" onclick="openOnboardingWizard(true)">🧙 FPO Setup Wizard</button>
+          </div>
+
           <h3 style="margin-top:25px;">💾 Data Backup &amp; Disaster Recovery</h3>
           <p class="muted-text" style="font-size:12px;">Auto-snapshots run daily. Optionally mirror every backup to a USB drive, D:\Backups, or local Google Drive / OneDrive folder.</p>
           <div id="backupStatusText" style="font-size:12px; font-weight:600; color:#15803d; background:#f0fdf4; border:1px solid #bbf7d0; padding:8px 12px; border-radius:6px; margin-bottom:10px;">Checking backup status...</div>

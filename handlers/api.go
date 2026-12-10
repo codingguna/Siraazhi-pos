@@ -30,6 +30,7 @@ import (
 	"net"
 	"net/http"
 	"siraazhi-pos/db"
+	"siraazhi-pos/printer"
 	"strings"
 )
 
@@ -168,4 +169,21 @@ func MasterRoleMiddleware(next http.Handler) http.Handler {
 
 		next.ServeHTTP(w, r)
 	})
+}
+
+// HandleDiagnostics handles GET /api/diagnostics to report DB, backup, printer, and security health.
+func HandleDiagnostics(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		ErrorJSON(w, http.StatusMethodNotAllowed, "Method not allowed")
+		return
+	}
+	diag := db.GetDiagnostics()
+	printers, pErr := printer.GetInstalledPrinters()
+	diag["printersCount"] = len(printers)
+	if pErr != nil {
+		diag["printerError"] = pErr.Error()
+	}
+	defPrinter, _ := printer.GetDefaultPrinterName()
+	diag["defaultPrinter"] = defPrinter
+	JSON(w, http.StatusOK, diag)
 }

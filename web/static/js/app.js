@@ -248,6 +248,9 @@ async function initApp() {
       loadBills();
       loadGSTR1Report();
       populateSettingsForm();
+      if (SETTINGS && !SETTINGS.onboardingCompleted) {
+        setTimeout(() => openOnboardingWizard(false), 300);
+      }
     }
 
     // Switch directly to the restored active page
@@ -4997,5 +5000,156 @@ function resolveAppConfirm(result) {
     const fn = _appConfirmResolver;
     _appConfirmResolver = null;
     fn(!!result);
+  }
+}
+
+// --------------------------------------------------------------------------
+// Multi-FPO Onboarding Wizard, Bulk CSV Import & System Diagnostics
+// --------------------------------------------------------------------------
+function openOnboardingWizard(isManual) {
+  const modal = $('fpoOnboardingModal');
+  if (!modal) return;
+  const s = SETTINGS || {};
+  if ($('obCompanyName')) $('obCompanyName').value = (s.companyName && s.companyName !== 'Farmer Producer Company') ? s.companyName : '';
+  if ($('obBrandEn')) $('obBrandEn').value = (s.brandEn && s.brandEn !== 'FPO Store') ? s.brandEn : '';
+  if ($('obBillPrefix')) $('obBillPrefix').value = s.billPrefix || 'FPO';
+  if ($('obAddress')) $('obAddress').value = s.address || '';
+  if ($('obPhone')) $('obPhone').value = s.phone || '';
+  if ($('obGstin')) $('obGstin').value = s.gstin || '';
+  if ($('obFssai')) $('obFssai').value = s.fssai || '';
+  if ($('obUpiId')) $('obUpiId').value = s.upiId || '';
+  if ($('obMasterPin')) $('obMasterPin').value = '';
+  if ($('obClearSampleProducts')) $('obClearSampleProducts').checked = !isManual && !s.onboardingCompleted;
+  modal.classList.add('active');
+}
+
+function closeOnboardingWizard() {
+  const modal = $('fpoOnboardingModal');
+  if (modal) modal.classList.remove('active');
+}
+
+async function saveOnboardingWizard() {
+  const companyName = ($('obCompanyName')?.value || '').trim();
+  const billPrefix = ($('obBillPrefix')?.value || '').trim().toUpperCase();
+  const newPin = ($('obMasterPin')?.value || '').trim();
+
+  if (!companyName) {
+    showToast('Please enter your FPO Legal Company Name.', 'error');
+    $('obCompanyName')?.focus();
+    return;
+  }
+  if (!billPrefix) {
+    showToast('Please enter an Invoice Bill Prefix (e.g. CFPC).', 'error');
+    $('obBillPrefix')?.focus();
+    return;
+  }
+  if (newPin && newPin.length < 4) {
+    showToast('Master Admin PIN must be at least 4 characters.', 'error');
+    $('obMasterPin')?.focus();
+    return;
+  }
+
+  const updated = Object.assign({}, SETTINGS || {}, {
+    companyName,
+    brandEn: ($('obBrandEn')?.value || '').trim() || companyName,
+    billPrefix,
+    address: ($('obAddress')?.value || '').trim(),
+    phone: ($('obPhone')?.value || '').trim(),
+    gstin: ($('obGstin')?.value || '').trim().toUpperCase(),
+    fssai: ($('obFssai')?.value || '').trim(),
+    upiId: ($('obUpiId')?.value || '').trim(),
+    onboardingCompleted: true,
+  });
+  if (newPin) {
+    updated.masterPin = newPin;
+  }
+
+  const logoInput = $('obLogoInput');
+  if (logoInput && logoInput.files && logoInput.files[0]) {
+    try {
+      updated.logoPrimary = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(logoInput.files[0]);
+      });
+    } catch (_) {}
+  }
+
+  try {
+    SETTINGS = await api('POST', '/api/settings', updated);
+    if ($('obClearSampleProducts')?.checked) {
+      await api('POST', '/api/products/clear-sample', {});
+      PRODUCTS = await api('GET', '/api/products');
+      renderProductsGrid();
+      if (typeof loadInventoryTable === 'function') loadInventoryTable();
+    }
+    applySettingsToUI();
+    populateSettingsForm();
+    closeOnboardingWizard();
+    showToast('✅ FPO setup saved! Ready for billing.', 'success');
+  } catch (err) {
+    showToast('Failed to save FPO setup: ' + err.message, 'error');
+  }
+}
+
+function downloadProductCSVTemplate() {
+  const csv = [
+    'NameEn,NameTa,Category,Variant,HSN,Barcode,GSTPct,Price,MRP,Stock,LowAlert,Unit',
+    'Cold Pressed Coconut Oil 1L,தேங்காய் எண்ணெய் 1லி,Oils,1 Litre,1513,8901513010001,5,270,280,50,10,Bottle',
+    'Organic Millet Flour 500g,சிறுதானிய மாவு 500கி,Grains,500 g,1102,,0,65,70,40,10,Pack'
+  ].join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'fpo_products_template.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function importProductsCSV(input) {
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  try {
+    const csvText = await file.text();
+    const res = await api('POST', '/api/products/import', { csv: csvText });
+    PRODUCTS = await api('GET', '/api/products');
+    await loadCategories();
+    renderProductsGrid();
+    if (typeof loadInventoryTable === 'function') loadInventoryTable();
+    showToast(`✅ Imported ${res.imported || 0} products (${res.skipped || 0} skipped).`, 'success');
+  } catch (err) {
+    showToast('CSV Import failed: ' + err.message, 'error');
+  } finally {
+    input.value = '';
+  }
+}
+
+async function loadSystemDiagnostics() {
+  const box = $('systemDiagnosticsBox');
+  if (!box) return;
+  box.innerHTML = 'Running diagnostics...';
+  try {
+    const d = await api('GET', '/api/diagnostics');
+    const badge = (ok, labelOk, labelFail) => ok
+      ? `<span style="color:#15803d; font-weight:700;">✅ ${labelOk}</span>`
+      : `<span style="color:#dc2626; font-weight:700;">❌ ${labelFail}</span>`;
+    const secLine = d.secondaryBackupDir
+      ? badge(d.secondaryBackupWritable, `Writable (${d.secondaryBackupDir})`, `Not Writable (${d.secondaryBackupDir})`)
+      : '<span style="color:#64748b;">Not configured</span>';
+    const pinLine = d.usingDefaultPin
+      ? '<span style="color:#d97706; font-weight:700;">⚠ Still using default PIN (1234) — change in Settings</span>'
+      : '<span style="color:#15803d; font-weight:700;">✅ Custom PIN active</span>';
+    box.innerHTML = `
+      <div><b>Database:</b> ${badge(d.dbWritable, 'Read/Write OK', d.dbError || 'Error')} — <code>${d.dbPath || '-'}</code></div>
+      <div><b>Records:</b> ${d.productsCount ?? 0} Products | ${d.billsCount ?? 0} Bills | ${d.customersCount ?? 0} Customers</div>
+      <div><b>Daily Backups:</b> ${d.backupCount ?? 0} snapshots (Last: ${d.lastBackup || 'None yet'})</div>
+      <div><b>External Backup:</b> ${secLine}</div>
+      <div><b>Printers Detected:</b> ${d.printersCount ?? 0} (Default: ${d.defaultPrinter || 'None'})</div>
+      <div><b>Admin Security:</b> ${pinLine}</div>
+    `;
+  } catch (err) {
+    box.innerHTML = `<span style="color:#dc2626;">Diagnostics failed: ${err.message}</span>`;
   }
 }

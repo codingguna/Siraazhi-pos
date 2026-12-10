@@ -119,18 +119,21 @@ func BuildReceiptESC(bill *db.Bill, s *db.Settings, paperSize string, autoCut bo
 	buf.Write(cmdBoldOn)
 	company := s.CompanyName
 	if company == "" {
-		company = "VANUR FARMER PRODUCER COMPANY LTD"
+		company = "FARMER PRODUCER COMPANY"
 	}
 	buf.WriteString(alignCenter(company, width) + "\n")
 
 	brand := s.BrandEn
-	if brand == "" {
-		brand = "Siraazhi"
-	}
 	if s.Tagline != "" {
-		brand += " — " + s.Tagline
+		if brand != "" {
+			brand += " — " + s.Tagline
+		} else {
+			brand = s.Tagline
+		}
 	}
-	buf.WriteString(alignCenter(brand, width) + "\n")
+	if brand != "" {
+		buf.WriteString(alignCenter(brand, width) + "\n")
+	}
 	buf.Write(cmdBoldOff)
 
 	if s.Address != "" {
@@ -151,10 +154,7 @@ func BuildReceiptESC(bill *db.Bill, s *db.Settings, paperSize string, autoCut bo
 		buf.WriteString(alignCenter(contactLine, width) + "\n")
 	}
 
-	companyGstin := s.Gstin
-	if companyGstin == "" {
-		companyGstin = "33AAJCV1242R1ZY"
-	}
+	companyGstin := strings.TrimSpace(s.Gstin)
 	if companyGstin != "" {
 		buf.Write(cmdBoldOn)
 		buf.WriteString(alignCenter("GSTIN: "+companyGstin, width) + "\n")
@@ -473,26 +473,26 @@ func BuildA4InvoiceText(bill *db.Bill, s *db.Settings) string {
 	const width = 96
 	var sb strings.Builder
 
-	companyName := "VANUR FARMER PRODUCER COMPANY LIMITED"
+	companyName := "FARMER PRODUCER COMPANY"
 	if s != nil && s.CompanyName != "" {
 		companyName = strings.ToUpper(s.CompanyName)
 	}
 
-	brandEn := "Siraazhi"
+	brandEn := ""
 	if s != nil && s.BrandEn != "" {
 		brandEn = s.BrandEn
 	}
-	brandTa := "சீராழி"
+	brandTa := ""
 	if s != nil && s.BrandTa != "" && !strings.Contains(s.BrandTa, "?") && !strings.Contains(s.BrandTa, "à®") && !strings.Contains(s.BrandTa, "à¯") {
 		brandTa = s.BrandTa
 	}
 
-	tagline := "Pure Traditional Marachekku Oils"
+	tagline := ""
 	if s != nil && s.Tagline != "" {
 		tagline = s.Tagline
 	}
 
-	address := "Thailapuram Village, Vanur, Villupuram, Tamil Nadu"
+	address := ""
 	if s != nil && s.Address != "" {
 		address = s.Address
 	}
