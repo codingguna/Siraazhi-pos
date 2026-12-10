@@ -163,6 +163,7 @@ func main() {
 
 	mux.HandleFunc("/api/export/csv", handlers.HandleSalesCSV)
 	mux.HandleFunc("/api/backup", handlers.HandleBackup)
+	mux.HandleFunc("/api/backup/now", handlers.HandleBackupNow)
 	mux.HandleFunc("/api/restore", handlers.HandleRestore)
 	mux.HandleFunc("/api/system/checkpoint", func(w http.ResponseWriter, r *http.Request) {
 		if err := db.CheckpointDB(); err != nil {

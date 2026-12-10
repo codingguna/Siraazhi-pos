@@ -2142,3 +2142,195 @@ body.client-staff-mode .status-indicator {
   color: #0284c7;
   font-weight: bold;
 }
+
+/* ==========================================================================
+   Siraazhi Signature Theme Polish & UI Upgrades (Phase 1)
+   ========================================================================== */
+:root {
+  --siraazhi-green: #14532d;
+  --siraazhi-green-light: #15803d;
+  --siraazhi-amber: #d97706;
+  --siraazhi-amber-soft: #fef3c7;
+  --siraazhi-surface: #fafaf9;
+}
+
+body {
+  background-color: #f3f5f2;
+}
+
+.app-header {
+  background: linear-gradient(135deg, #0f3d21 0%, #14532d 60%, #166534 100%);
+  border-bottom: 2px solid var(--siraazhi-amber);
+}
+
+.brand-logo {
+  border-radius: 8px;
+  background: #fff;
+  padding: 2px;
+  object-fit: contain;
+}
+
+.nav-tabs {
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 6px 14px;
+  gap: 6px;
+}
+
+.nav-tabs button {
+  border-radius: 8px;
+  font-size: 12.5px;
+  padding: 7px 12px;
+  transition: all 0.15s ease;
+}
+
+.nav-tabs button.active {
+  background: var(--siraazhi-green);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(20, 83, 45, 0.25);
+}
+
+.data-table td,
+.data-table th,
+.kpi-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-box {
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+}
+
+.kpi-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.kpi-card.clickable-kpi {
+  cursor: pointer;
+}
+
+.kpi-card.clickable-kpi:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(20, 83, 45, 0.1);
+}
+
+/* Filter Pills */
+.filter-pills-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.filter-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.filter-pill:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.filter-pill.active {
+  background: var(--siraazhi-green);
+  color: #fff;
+  border-color: var(--siraazhi-green);
+}
+
+/* Compact Action Dropdown in Sales Table */
+.action-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.action-dropdown-menu {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: 100%;
+  min-width: 130px;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.15);
+  z-index: 60;
+  padding: 4px;
+}
+
+.action-dropdown.open .action-dropdown-menu {
+  display: block;
+}
+
+.action-dropdown-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  background: transparent;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  color: #1e293b;
+}
+
+.action-dropdown-menu button:hover {
+  background: #f1f5f9;
+  color: var(--siraazhi-green);
+}
+
+/* Bills Summary Footer */
+.bills-summary-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+
+/* POS Phone Valid Badge & B2B Toggle */
+.phone-valid-badge {
+  position: absolute;
+  right: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #15803d;
+  pointer-events: none;
+}
+
+.b2b-toggle-btn {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  border-radius: 5px;
+  padding: 2px 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.b2b-toggle-btn:hover {
+  background: #e2e8f0;
+}
+
+/* Qty Stepper Polish */
+.qty-btn {
+  min-width: 26px;
+  height: 26px;
+  font-weight: 800;
+}

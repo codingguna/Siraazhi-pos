@@ -31,9 +31,11 @@ import (
 	"bytes"
 	"encoding/base64"
 	"fmt"
+	"runtime"
 	"image"
 	_ "image/jpeg"
 	_ "image/png"
+	"net/url"
 	"strings"
 	"syscall"
 	"time"
@@ -41,6 +43,8 @@ import (
 
 	"siraazhi-pos/db"
 	"siraazhi-pos/web"
+
+	qrcode "github.com/skip2/go-qrcode"
 )
 
 var (
@@ -64,8 +68,11 @@ var (
 	procStartPage        = modgdi32.NewProc("StartPage")
 	procEndPage          = modgdi32.NewProc("EndPage")
 	procTextOutW         = modgdi32.NewProc("TextOutW")
-	procSelectObject     = modgdi32.NewProc("SelectObject")
-	procDeleteObject     = modgdi32.NewProc("DeleteObject")
+	procSelectObject       = modgdi32.NewProc("SelectObject")
+	procDeleteObject       = modgdi32.NewProc("DeleteObject")
+	procCreateCompatibleDC = modgdi32.NewProc("CreateCompatibleDC")
+	procCreateDIBSection   = modgdi32.NewProc("CreateDIBSection")
+	procStretchBlt         = modgdi32.NewProc("StretchBlt")
 	procCreateFontW      = modgdi32.NewProc("CreateFontW")
 	procGetDeviceCaps    = modgdi32.NewProc("GetDeviceCaps")
 	procSetTextColor     = modgdi32.NewProc("SetTextColor")
@@ -456,6 +463,9 @@ func createDevMode(hPrinter uintptr, printerName, paperSize, orientation, colorM
 // (HP Smart Tank, LaserJet, Inkjet) using 100% native Windows GDI.
 // ZERO child processes are launched. NO terminal, cmd, or powershell window can EVER appear!
 func PrintDocumentWin32(printerName, docName, content, paperSize, orientation, colorMode string, copies int) error {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+
 	if printerName == "" {
 		def, err := GetDefaultPrinterName()
 		if err != nil || def == "" {
@@ -657,6 +667,9 @@ func PrintBillGDI(printerName, docName string, bill *db.Bill, s *db.Settings, pa
 	if bill == nil {
 		return fmt.Errorf("bill cannot be nil")
 	}
+
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
 	if printerName == "" {
 		def, err := GetDefaultPrinterName()
 		if err != nil || def == "" {
@@ -740,6 +753,9 @@ func PrintBillGDI(printerName, docName string, bill *db.Bill, s *db.Settings, pa
 // - 80mm / 58mm: Renders an 80mm test receipt matching bill1 receipt styling.
 // - a4 / a5 / letter: Renders a full A4 test verification document matching bill2 styling.
 func PrintTestSlipGDI(printerName, paperSize, orientation, colorMode string, s *db.Settings) error {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+
 	if printerName == "" {
 		def, err := GetDefaultPrinterName()
 		if err != nil || def == "" {
@@ -1146,6 +1162,9 @@ func drawSingleInvoiceA4GDI(hdc uintptr, bill *db.Bill, s *db.Settings, startYmm
 
 	drawText(custType, right-scaleX(74), curY+scaleY(5.5*vMult), right-scaleX(4), curY+scaleY(10*vMult), fSubBold, colorBlack, DT_RIGHT|DT_NOPREFIX)
 	drawText("Place of Supply: "+placeOfSupply, right-scaleX(74), curY+scaleY(10.5*vMult), right-scaleX(4), curY+scaleY(15*vMult), fSub, colorBlack, DT_RIGHT|DT_NOPREFIX)
+	if bill.Customer.Gstin != "" {
+		drawText("Cust GSTIN: "+bill.Customer.Gstin, right-scaleX(74), curY+scaleY(15.5*vMult), right-scaleX(4), curY+scaleY(20*vMult), fSubBold, colorBlack, DT_RIGHT|DT_NOPREFIX)
+	}
 	curY += bH + scaleY(3*vMult)
 
 	// 3. Items Table
@@ -1320,6 +1339,80 @@ func drawSingleInvoiceA4GDI(hdc uintptr, bill *db.Bill, s *db.Settings, startYmm
 	drawText(fmt.Sprintf("Balance Due: ₹%.2f", bill.Balance), right-scaleX(85), curY, right, curY+scaleY(4.5*vMult), fTableB, colorBlack, DT_RIGHT|DT_NOPREFIX)
 	curY += scaleY(6 * vMult)
 
+	// Bank Details & Payment/Verification QR Codes Block for A4 Invoices
+	if !isHalf {
+		hasBank := s != nil && (s.BankName != "" || s.BankAccountNo != "" || s.BankIFSC != "")
+		upiPayload, verifyPayload, upiID := buildBillQRPayloads(bill, s)
+		upiImg := generateQRImage(upiPayload, 220)
+		verifyImg := generateQRImage(verifyPayload, 220)
+
+		if hasBank || upiImg != nil || verifyImg != nil {
+			bankBoxH := scaleY(25)
+			drawRect(left, curY, right, curY+bankBoxH, hPenBorder, hBrushWhite)
+
+			textRight := right - scaleX(4)
+			if upiImg != nil || verifyImg != nil {
+				textRight = right - scaleX(48)
+			}
+
+			if hasBank {
+				drawText("BANK DETAILS FOR NEFT / RTGS / IMPS:", left+scaleX(3), curY+scaleY(1.5), textRight, curY+scaleY(5), fDecl, colorMuted, DT_LEFT|DT_NOPREFIX)
+				bankLine1 := ""
+				if s.BankHolderName != "" {
+					bankLine1 = "A/C Name: " + s.BankHolderName
+				}
+				if s.BankName != "" {
+					if bankLine1 != "" {
+						bankLine1 += "   |   "
+					}
+					bankLine1 += "Bank: " + s.BankName
+				}
+				if s.BankBranch != "" {
+					bankLine1 += " (" + s.BankBranch + ")"
+				}
+				if bankLine1 != "" {
+					drawText(bankLine1, left+scaleX(3), curY+scaleY(6.0), textRight, curY+scaleY(11.0), fSub, colorBlack, DT_LEFT|DT_NOPREFIX)
+				}
+				bankLine2 := ""
+				if s.BankAccountNo != "" {
+					bankLine2 = "A/C No: " + s.BankAccountNo
+				}
+				if s.BankIFSC != "" {
+					if bankLine2 != "" {
+						bankLine2 += "   |   "
+					}
+					bankLine2 += "IFSC: " + s.BankIFSC
+				}
+				if bankLine2 != "" {
+					drawText(bankLine2, left+scaleX(3), curY+scaleY(11.5), textRight, curY+scaleY(17.0), fSubBold, colorBlack, DT_LEFT|DT_NOPREFIX)
+				}
+			} else {
+				drawText("PAYMENT & DIGITAL VERIFICATION", left+scaleX(3), curY+scaleY(4.0), textRight, curY+scaleY(8.5), fSubBold, colorBlack, DT_LEFT|DT_NOPREFIX)
+				drawText(fmt.Sprintf("Scan UPI QR to pay ₹%.2f (%s) or Verify QR for items.", bill.GrandTotal, upiID), left+scaleX(3), curY+scaleY(9.5), textRight, curY+scaleY(16.0), fDecl, colorDarkGray, DT_LEFT|DT_WORDBREAK|DT_NOPREFIX)
+			}
+
+			qrSizeX := scaleX(17)
+			qrSizeY := scaleY(17)
+			qrY := curY + scaleY(1.5)
+			if verifyImg != nil {
+				vx := right - scaleX(20)
+				drawImageGDI(hdc, verifyImg, vx, qrY, qrSizeX, qrSizeY)
+				drawText("Verify Bill", vx-scaleX(1), qrY+qrSizeY+scaleY(0.5), vx+qrSizeX+scaleX(1), curY+bankBoxH-scaleY(0.5), fDecl, colorBlack, DT_CENTER|DT_SINGLELINE|DT_NOPREFIX)
+			}
+			if upiImg != nil {
+				ux := right - scaleX(42)
+				if verifyImg == nil {
+					ux = right - scaleX(20)
+				}
+				drawImageGDI(hdc, upiImg, ux, qrY, qrSizeX, qrSizeY)
+				drawText(fmt.Sprintf("Pay ₹%.0f", bill.GrandTotal), ux-scaleX(2), qrY+qrSizeY+scaleY(0.5), ux+qrSizeX+scaleX(2), qrY+qrSizeY+scaleY(3.8), fDecl, colorDarkGreen, DT_CENTER|DT_SINGLELINE|DT_NOPREFIX)
+				drawText(upiID, ux-scaleX(4), qrY+qrSizeY+scaleY(3.5), ux+qrSizeX+scaleX(4), curY+bankBoxH, fDecl, colorDarkGray, DT_CENTER|DT_SINGLELINE|DT_NOPREFIX)
+			}
+
+			curY += bankBoxH + scaleY(4)
+		}
+	}
+
 	// 6. Signatures & Declaration Block
 	if isHalf {
 		sigY := targetEndY - scaleY(13.5*vMult)
@@ -1423,10 +1516,12 @@ func drawReceipt80mmGDI(hdc uintptr, bill *db.Bill, s *db.Settings) {
 	drawText(fmt.Sprintf("Ph: %s | FSSAI: %s", phone, fssai), left, curY, right, curY+scaleY(4), fSub80, colorDarkGray, DT_CENTER|DT_NOPREFIX)
 	curY += scaleY(4)
 
-	if bill.GSTOn && s != nil && s.Gstin != "" {
-		drawText("GSTIN: "+s.Gstin, left, curY, right, curY+scaleY(4), fBold80, colorBlack, DT_CENTER|DT_NOPREFIX)
-		curY += scaleY(4)
+	companyGstin := "33AAJCV1242R1ZY"
+	if s != nil && s.Gstin != "" {
+		companyGstin = s.Gstin
 	}
+	drawText("GSTIN: "+companyGstin, left, curY, right, curY+scaleY(4), fBold80, colorBlack, DT_CENTER|DT_NOPREFIX)
+	curY += scaleY(4)
 
 	drawLine(left, curY, right, curY, hPenDashed)
 	curY += scaleY(2)
@@ -1513,6 +1608,42 @@ func drawReceipt80mmGDI(hdc uintptr, bill *db.Bill, s *db.Settings) {
 
 	drawLine(left, curY, right, curY, hPenDashed)
 	curY += scaleY(3)
+
+	// UPI & Verify QR Codes on 80mm GDI Receipt
+	upiPayload, verifyPayload, upiID := buildBillQRPayloads(bill, s)
+	upiImg := generateQRImage(upiPayload, 180)
+	verifyImg := generateQRImage(verifyPayload, 180)
+	if upiImg != nil || verifyImg != nil {
+		qrW := scaleX(18)
+		qrH := scaleY(18)
+		if upiImg != nil && verifyImg != nil {
+			ux := left + scaleX(9)
+			vx := right - scaleX(27)
+			drawText(fmt.Sprintf("Pay ₹%.0f", bill.GrandTotal), ux-scaleX(2), curY, ux+qrW+scaleX(2), curY+scaleY(3.5), fBold80, colorBlack, DT_CENTER|DT_NOPREFIX)
+			drawText("Verify Bill", vx-scaleX(2), curY, vx+qrW+scaleX(2), curY+scaleY(3.5), fBold80, colorBlack, DT_CENTER|DT_NOPREFIX)
+			curY += scaleY(3.8)
+			drawImageGDI(hdc, upiImg, ux, curY, qrW, qrH)
+			drawImageGDI(hdc, verifyImg, vx, curY, qrW, qrH)
+			curY += qrH + scaleY(1)
+			drawText(upiID, ux-scaleX(4), curY, ux+qrW+scaleX(4), curY+scaleY(3.5), fSub80, colorDarkGray, DT_CENTER|DT_NOPREFIX)
+			drawText("Bill & Items", vx-scaleX(4), curY, vx+qrW+scaleX(4), curY+scaleY(3.5), fSub80, colorDarkGray, DT_CENTER|DT_NOPREFIX)
+			curY += scaleY(4.5)
+		} else {
+			singleImg := upiImg
+			label := fmt.Sprintf("Pay ₹%.0f (%s)", bill.GrandTotal, upiID)
+			if singleImg == nil {
+				singleImg = verifyImg
+				label = "Verify Bill & Items"
+			}
+			sx := left + (receiptW-qrW)/2
+			drawText(label, left, curY, right, curY+scaleY(3.5), fBold80, colorBlack, DT_CENTER|DT_NOPREFIX)
+			curY += scaleY(3.8)
+			drawImageGDI(hdc, singleImg, sx, curY, qrW, qrH)
+			curY += qrH + scaleY(2)
+		}
+		drawLine(left, curY, right, curY, hPenDashed)
+		curY += scaleY(3)
+	}
 
 	// 4. Footer
 	noteEn := "Thank you! Visit again."
@@ -1784,38 +1915,71 @@ func drawImageGDI(hdc uintptr, img image.Image, dstX, dstY, dstW, dstH int32) {
 		return
 	}
 
-	// Convert to 32-bit BGRA composited over white background (top-down DIB: negative height)
-	pixels := make([]byte, w*h*4)
-	pos := 0
-	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
-		for x := bounds.Min.X; x < bounds.Max.X; x++ {
-			r, g, b, a := img.At(x, y).RGBA()
+	// Convert to 24-bit BGR bottom-up DIB composited over white background
+	// (Bottom-up 24-bit BI_RGB is universally supported by Windows printer drivers & EMF spoolers)
+	stride := ((w*3 + 3) / 4) * 4
+	pixels := make([]byte, stride*h)
+	for y := 0; y < h; y++ {
+		srcY := bounds.Max.Y - 1 - y // bottom-up row order
+		rowOff := y * stride
+		for x := 0; x < w; x++ {
+			r, g, b, a := img.At(bounds.Min.X+x, srcY).RGBA()
 			alpha := float64(a) / 65535.0
 			inv := 1.0 - alpha
 			rr := uint8((float64(r>>8) * alpha) + (255.0 * inv))
 			gg := uint8((float64(g>>8) * alpha) + (255.0 * inv))
 			bb := uint8((float64(b>>8) * alpha) + (255.0 * inv))
-			pixels[pos] = bb
-			pixels[pos+1] = gg
-			pixels[pos+2] = rr
-			pixels[pos+3] = 255
-			pos += 4
+			p := rowOff + x*3
+			pixels[p] = bb
+			pixels[p+1] = gg
+			pixels[p+2] = rr
 		}
 	}
 
 	bmi := bitmapInfoHeader{
 		biSize:        uint32(unsafe.Sizeof(bitmapInfoHeader{})),
 		biWidth:       int32(w),
-		biHeight:      -int32(h),
+		biHeight:      int32(h),
 		biPlanes:      1,
-		biBitCount:    32,
+		biBitCount:    24,
 		biCompression: 0, // BI_RGB
+		biSizeImage:   uint32(len(pixels)),
 	}
 
-	const halftone = 4
 	const dibRGBColors = 0
 	const srcCopy = 0x00CC0020
-	procSetStretchBltMode.Call(hdc, uintptr(halftone))
+	const colorOnColor = 3
+
+	memDC, _, _ := procCreateCompatibleDC.Call(hdc)
+	if memDC != 0 {
+		defer procDeleteDC.Call(memDC)
+		var pvBits unsafe.Pointer
+		hBmp, _, _ := procCreateDIBSection.Call(
+			memDC,
+			uintptr(unsafe.Pointer(&bmi)),
+			uintptr(dibRGBColors),
+			uintptr(unsafe.Pointer(&pvBits)),
+			0, 0,
+		)
+		if hBmp != 0 && pvBits != nil {
+			defer procDeleteObject.Call(hBmp)
+			dstSlice := unsafe.Slice((*byte)(pvBits), len(pixels))
+			copy(dstSlice, pixels)
+			oldBmp, _, _ := procSelectObject.Call(memDC, hBmp)
+			procStretchBlt.Call(
+				hdc,
+				uintptr(dstX), uintptr(dstY), uintptr(dstW), uintptr(dstH),
+				memDC,
+				0, 0, uintptr(w), uintptr(h),
+				uintptr(srcCopy),
+			)
+			procSelectObject.Call(memDC, oldBmp)
+			return
+		}
+	}
+
+	// Fallback if CreateDIBSection failed
+	procSetStretchBltMode.Call(hdc, uintptr(colorOnColor))
 	procStretchDIBits.Call(
 		hdc,
 		uintptr(dstX), uintptr(dstY), uintptr(dstW), uintptr(dstH),
@@ -1891,4 +2055,88 @@ func drawStoreLogosGDI(hdc uintptr, s *db.Settings, boxX, boxY, boxW, boxH int32
 		drawImageGDI(hdc, im, curX, curY, d.w, d.h)
 		curX += d.w + gap
 	}
+}
+
+func buildBillQRPayloads(bill *db.Bill, s *db.Settings) (upiPayload string, verifyPayload string, upiID string) {
+	upiID = "vanurfpcl@fbl"
+	payeeName := "Siraazhi"
+	brandEn := "Siraazhi"
+	companyGstin := ""
+	if s != nil {
+		if strings.TrimSpace(s.UpiID) != "" {
+			upiID = strings.TrimSpace(s.UpiID)
+		}
+		if strings.TrimSpace(s.CompanyName) != "" {
+			payeeName = strings.TrimSpace(s.CompanyName)
+		} else if strings.TrimSpace(s.BrandEn) != "" {
+			payeeName = strings.TrimSpace(s.BrandEn)
+		}
+		if strings.TrimSpace(s.BrandEn) != "" {
+			brandEn = strings.TrimSpace(s.BrandEn)
+		}
+		companyGstin = strings.TrimSpace(s.Gstin)
+	}
+
+	if bill.GrandTotal > 0 && upiID != "" {
+		cleanBill := strings.NewReplacer("/", "-", "\\", "-").Replace(bill.BillNo)
+		esc := func(v string) string {
+			return strings.ReplaceAll(url.QueryEscape(strings.TrimSpace(v)), "+", "%20")
+		}
+		upiPayload = fmt.Sprintf(
+			"upi://pay?pa=%s&pn=%s&am=%.2f&cu=INR&tn=%s",
+			upiID,
+			esc(payeeName),
+			bill.GrandTotal,
+			esc("Bill "+cleanBill),
+		)
+	}
+
+	custName := strings.TrimSpace(bill.Customer.Name)
+	if custName == "" {
+		custName = "Walk-in"
+	}
+	var itemLines []string
+	charCount := 0
+	for i, it := range bill.Items {
+		name := it.NameEn
+		if name == "" {
+			name = "Item"
+		}
+		entry := fmt.Sprintf("%s x%.0f=%.0f", name, it.Qty, it.Amount)
+		if it.Qty != float64(int(it.Qty)) {
+			entry = fmt.Sprintf("%s x%.2f=%.0f", name, it.Qty, it.Amount)
+		}
+		if charCount+len(entry) > 280 && len(itemLines) > 0 {
+			itemLines = append(itemLines, fmt.Sprintf("+%d more", len(bill.Items)-i))
+			break
+		}
+		itemLines = append(itemLines, entry)
+		charCount += len(entry) + 2
+	}
+	itemsSummary := ""
+	if len(itemLines) > 0 {
+		itemsSummary = "\nItems: " + strings.Join(itemLines, "; ")
+	}
+	gstPart := ""
+	if companyGstin != "" {
+		gstPart = " | GSTIN:" + companyGstin
+	}
+	verifyPayload = fmt.Sprintf(
+		"%s | Bill:%s | Date:%s | Cust:%s%s\nTotal:INR %.2f%s",
+		brandEn, bill.BillNo, bill.Date, custName, itemsSummary, bill.GrandTotal, gstPart,
+	)
+	return upiPayload, verifyPayload, upiID
+}
+
+func generateQRImage(payload string, size int) image.Image {
+	payload = strings.TrimSpace(payload)
+	if payload == "" {
+		return nil
+	}
+	q, err := qrcode.New(payload, qrcode.Low)
+	if err != nil {
+		return nil
+	}
+	q.DisableBorder = false
+	return q.Image(size)
 }

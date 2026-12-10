@@ -96,6 +96,9 @@ func HandleRestore(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Pre-restore safety snapshot before overwriting database records
+	_, _, _, _ = db.BackupNow(14)
+
 	// Restore settings
 	if err := db.SaveSettings(data.Settings); err != nil {
 		ErrorJSON(w, http.StatusInternalServerError, "Failed to restore settings: "+err.Error())
@@ -137,6 +140,39 @@ func HandleRestore(w http.ResponseWriter, r *http.Request) {
 		"customers": len(data.Customers),
 		"bills":     len(data.Bills),
 	})
+}
+
+// HandleBackupNow handles GET (status) and POST (immediate SQLite snapshot + secondary folder copy) /api/backup/now.
+func HandleBackupNow(w http.ResponseWriter, r *http.Request) {
+	switch r.Method {
+	case http.MethodGet:
+		last, primaryDir, count := db.GetBackupStatus()
+		s, _ := db.GetSettings()
+		JSON(w, http.StatusOK, map[string]interface{}{
+			"lastBackup":         last,
+			"primaryDir":         primaryDir,
+			"secondaryBackupDir": s.SecondaryBackupDir,
+			"count":              count,
+		})
+	case http.MethodPost:
+		primaryPath, secondaryPath, warn, err := db.BackupNow(14)
+		if err != nil {
+			ErrorJSON(w, http.StatusInternalServerError, "Backup failed: "+err.Error())
+			return
+		}
+		last, primaryDir, count := db.GetBackupStatus()
+		JSON(w, http.StatusOK, map[string]interface{}{
+			"ok":               true,
+			"primaryPath":      primaryPath,
+			"secondaryPath":    secondaryPath,
+			"secondaryWarning": warn,
+			"lastBackup":       last,
+			"primaryDir":       primaryDir,
+			"count":            count,
+		})
+	default:
+		ErrorJSON(w, http.StatusMethodNotAllowed, "Method not allowed")
+	}
 }
 
 // HandleSalesCSV exports sales register as a downloadable CSV.

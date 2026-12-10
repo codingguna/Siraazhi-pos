@@ -834,8 +834,12 @@ let CUSTOMER_SUGGESTIONS = [];
 
 function onCustomerSearchInput(field) {
   const query = (field === 'phone' ? $('custPhone').value : $('custName').value).trim();
-  
+
   if (field === 'phone') {
+    const digits = query.replace(/\D/g, '');
+    if ($('phoneValidBadge')) {
+      $('phoneValidBadge').style.display = digits.length >= 10 ? 'inline-block' : 'none';
+    }
     clearTimeout(customerLookupDebounce);
     customerLookupDebounce = setTimeout(() => {
       lookupCustomerLive(query);
@@ -1708,7 +1712,52 @@ async function applyDashCategoryFilter() {
     $('dashCatBillsCount').textContent = `(${filteredBills.length} ${filteredBills.length === 1 ? 'bill' : 'bills'})`;
   }
 
-  $('dashCategorySummaryBody').innerHTML = renderCategoryAndItemRows(summary, labelText);
+  LAST_DASH_SUMMARY = summary;
+  LAST_DASH_LABEL = labelText;
+  sortDashCategoryData();
+  $('dashCategorySummaryBody').innerHTML = renderCategoryAndItemRows(LAST_DASH_SUMMARY, labelText);
+}
+
+let LAST_DASH_SUMMARY = null;
+let LAST_DASH_LABEL = '';
+const DASH_SORT_STATE = { key: 'total', dir: 'desc' };
+
+function sortDashCategoryData() {
+  if (!LAST_DASH_SUMMARY || !LAST_DASH_SUMMARY.categories) return;
+  const { key, dir } = DASH_SORT_STATE;
+  updateSortIcons('thSort_dash_', key, dir);
+
+  const totalsRow = LAST_DASH_SUMMARY.categories.find(c => c.isTotal);
+  const dataRows = LAST_DASH_SUMMARY.categories.filter(c => !c.isTotal);
+
+  dataRows.sort((a, b) => {
+    let vA = 0, vB = 0;
+    if (key === 'name') {
+      const r = String(a.name || '').localeCompare(String(b.name || ''));
+      return dir === 'desc' ? -r : r;
+    } else if (key === 'qty') {
+      vA = a.qty || 0; vB = b.qty || 0;
+    } else if (key === 'cash') {
+      vA = a.cash || 0; vB = b.cash || 0;
+    } else if (key === 'upi') {
+      vA = a.bank || 0; vB = b.bank || 0;
+    } else if (key === 'share') {
+      vA = parseFloat(a.pct) || 0; vB = parseFloat(b.pct) || 0;
+    } else {
+      vA = a.total || 0; vB = b.total || 0;
+    }
+    return dir === 'desc' ? (vB - vA) : (vA - vB);
+  });
+
+  LAST_DASH_SUMMARY.categories = totalsRow ? [...dataRows, totalsRow] : dataRows;
+}
+
+function sortDashCategoryTable(key) {
+  updateSortState(DASH_SORT_STATE, key, ['total', 'cash', 'upi', 'qty', 'share']);
+  sortDashCategoryData();
+  if ($('dashCategorySummaryBody')) {
+    $('dashCategorySummaryBody').innerHTML = renderCategoryAndItemRows(LAST_DASH_SUMMARY, LAST_DASH_LABEL);
+  }
 }
 
 function exportCategorySummaryExcel() {
@@ -2703,17 +2752,36 @@ async function loadCustomersPage(searchQuery = '') {
   }
 }
 
+let CUSTOMERS_ACTIVE_FILTER = 'all';
+
+function setCustomersFilter(filterType, btn) {
+  CUSTOMERS_ACTIVE_FILTER = filterType || 'all';
+  const pills = document.querySelectorAll('#custFilterPills .filter-pill');
+  pills.forEach(p => p.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderCustomersPageTable(CUSTOMERS_PAGE_DATA);
+}
+
 function renderCustomersPageTable(list) {
   const tbody = $('customersTableBody');
   updateSortIcons('thSort_cust_', TABLE_SORT_STATE.customers.key, TABLE_SORT_STATE.customers.dir);
   if (!tbody) return;
 
-  if (!list || list.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="8" class="center muted-text" style="padding:24px;">No customers found. Click "➕ Add New Customer" to register one.</td></tr>';
+  let filtered = list || [];
+  if (CUSTOMERS_ACTIVE_FILTER === 'due') {
+    filtered = filtered.filter(c => (c.balance || 0) > 0.005);
+  } else if (CUSTOMERS_ACTIVE_FILTER === 'b2b') {
+    filtered = filtered.filter(c => !!(c.gstin && c.gstin.trim()));
+  } else if (CUSTOMERS_ACTIVE_FILTER === 'retail') {
+    filtered = filtered.filter(c => !(c.gstin && c.gstin.trim()));
+  }
+
+  if (!filtered || filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" class="center muted-text" style="padding:24px;">No customers match this filter.</td></tr>';
     return;
   }
 
-  tbody.innerHTML = list.map(c => {
+  tbody.innerHTML = filtered.map(c => {
     const isB2B = !!(c.gstin && c.gstin.trim());
     const bal = c.balance || 0;
     let balColor = '#15803d'; // 0 / settled
@@ -2745,6 +2813,7 @@ function renderCustomersPageTable(list) {
         <td class="right" style="font-weight:700; color:#0f766e;">${formatINR(c.totalSpent)}</td>
         <td class="right" style="font-weight:700; color:${balColor};">${balLabel}</td>
         <td class="center" style="white-space:nowrap;">
+          ${bal > 0.005 ? `<button class="btn btn-sm btn-primary" style="padding:4px 8px; font-size:11px;" onclick="openCustomerLedgerDirect('${searchKey}')" title="Collect Due Payment">💰 Collect</button>` : ''}
           <button class="btn btn-sm btn-outline" onclick="openCustomerLedgerDirect('${searchKey}')" title="View Customer Ledger & Statement">📜 Ledger</button>
           <button class="btn btn-sm btn-outline" onclick="openCustomerHistory('${searchKey}')" title="View CRM Purchase History">🛍️ History</button>
           <button class="btn btn-sm btn-outline" onclick="openEditCustomerModal('${escapeHtml(c.id)}')" title="Edit Customer Profile">✏️ Edit</button>
@@ -3195,17 +3264,68 @@ async function loadBills() {
   }
 }
 
+function filterAndRenderBills() {
+  renderBillsTableDirect(ALL_BILLS);
+}
+
+function toggleRowActionMenu(btn, event) {
+  if (event) event.stopPropagation();
+  const dd = btn.closest('.action-dropdown');
+  const wasOpen = dd && dd.classList.contains('open');
+  document.querySelectorAll('.action-dropdown.open').forEach(el => el.classList.remove('open'));
+  if (dd && !wasOpen) dd.classList.add('open');
+}
+
+document.addEventListener('click', () => {
+  document.querySelectorAll('.action-dropdown.open').forEach(el => el.classList.remove('open'));
+});
+
 function renderBillsTableDirect(list) {
   const tbody = $('billsTableBody');
+  const footer = $('billsSummaryFooter');
   if (!tbody) return;
   updateSortIcons('thSort_bill_', TABLE_SORT_STATE.bills.key, TABLE_SORT_STATE.bills.dir);
 
-  if (!list || !list.length) {
-    tbody.innerHTML = `<tr><td colspan="9" class="center muted-text" style="padding:24px;">No invoices found for the selected period</td></tr>`;
+  const searchQ = ($('billsSearchInput') ? $('billsSearchInput').value : '').trim().toLowerCase();
+  const payFilter = ($('billsPayFilter') ? $('billsPayFilter').value : 'all');
+
+  let filtered = list || [];
+  if (searchQ) {
+    filtered = filtered.filter(b => {
+      const no = (b.billNo || '').toLowerCase();
+      const cn = (b.customer && b.customer.name || '').toLowerCase();
+      const cp = (b.customer && b.customer.phone || '').toLowerCase();
+      return no.includes(searchQ) || cn.includes(searchQ) || cp.includes(searchQ);
+    });
+  }
+  if (payFilter === 'paid') {
+    filtered = filtered.filter(b => (b.balance || 0) <= 0.005);
+  } else if (payFilter === 'due') {
+    filtered = filtered.filter(b => (b.balance || 0) > 0.005);
+  }
+
+  if (!filtered || !filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="9" class="center muted-text" style="padding:24px;">No invoices found for the selected filter</td></tr>`;
+    if (footer) footer.style.display = 'none';
     return;
   }
 
-  tbody.innerHTML = list.map(b => {
+  if (footer) {
+    const sumSub = filtered.reduce((acc, b) => acc + (b.subtotal || 0), 0);
+    const sumTax = filtered.reduce((acc, b) => acc + (b.gstAmt || 0), 0);
+    const sumGrand = filtered.reduce((acc, b) => acc + (b.grandTotal || 0), 0);
+    footer.style.display = 'flex';
+    footer.innerHTML = `
+      <div><b>Showing ${filtered.length}</b> ${filtered.length === 1 ? 'invoice' : 'invoices'}</div>
+      <div style="display:flex; gap:18px; flex-wrap:wrap;">
+        <span>Subtotal: <b>${formatINR(sumSub)}</b></span>
+        <span>GST / Tax: <b>${formatINR(sumTax)}</b></span>
+        <span style="color:#14532d; font-size:13.5px;">Grand Total: <b>${formatINR(sumGrand)}</b></span>
+      </div>
+    `;
+  }
+
+  tbody.innerHTML = filtered.map(b => {
       let payBadge = b.payMode || 'Cash';
       if (b.payMode === 'Split') {
         const c = b.cashPaid != null ? formatINR(b.cashPaid) : '₹0';
@@ -3231,13 +3351,23 @@ function renderBillsTableDirect(list) {
         <td>${formatINR(b.gstAmt)}</td>
         <td><b style="font-size:14px;">${formatINR(b.grandTotal)}</b></td>
         <td>${payBadge}</td>
-        <td>
+        <td style="white-space:nowrap;">
           <button class="chip-btn" style="color:#059669; font-weight:700;" onclick="openReturnModal('${b.id}')" title="Return products & refund">↩️ Return</button>
           <button class="chip-btn" style="color:#0284c7; font-weight:700;" onclick="editExistingBill('${b.id}')">✏️ Edit</button>
-          <button class="chip-btn" onclick="reprintBill('${b.id}', '80mm')">🧻 80mm</button>
-          <button class="chip-btn" onclick="reprintBill('${b.id}', 'a4')">📑 A4</button>
-          <button class="chip-btn" onclick="downloadBillPDF('${b.id}', '80mm')">📥 80mm PDF</button>
-          <button class="chip-btn" onclick="downloadBillPDF('${b.id}', 'a4')">📥 A4 PDF</button>
+          <div class="action-dropdown">
+            <button type="button" class="chip-btn" onclick="toggleRowActionMenu(this, event)">🖨 Print ▾</button>
+            <div class="action-dropdown-menu">
+              <button type="button" onclick="reprintBill('${b.id}', '80mm')">🧻 80mm Receipt</button>
+              <button type="button" onclick="reprintBill('${b.id}', 'a4')">📑 A4 Invoice</button>
+            </div>
+          </div>
+          <div class="action-dropdown">
+            <button type="button" class="chip-btn" onclick="toggleRowActionMenu(this, event)">📥 PDF ▾</button>
+            <div class="action-dropdown-menu">
+              <button type="button" onclick="downloadBillPDF('${b.id}', '80mm')">📥 80mm PDF</button>
+              <button type="button" onclick="downloadBillPDF('${b.id}', 'a4')">📥 A4 PDF</button>
+            </div>
+          </div>
           <button class="chip-btn" style="color:#ef4444;" onclick="cancelBill('${b.id}')">Cancel</button>
         </td>
       </tr>
@@ -3958,6 +4088,10 @@ function applySettingsToUI() {
   if (brandSub && SETTINGS.companyName) {
     brandSub.textContent = `${SETTINGS.companyName} • ${SETTINGS.tagline || 'Pure Traditional chekku Oils'}`;
   }
+  const hdrLogo = $('headerBrandLogo');
+  if (hdrLogo && SETTINGS && SETTINGS.logoPrimary) {
+    hdrLogo.src = SETTINGS.logoPrimary;
+  }
 }
 
 function sanitizeTamilBrand(val) {
@@ -3992,8 +4126,16 @@ function populateSettingsForm() {
   $('setFY').value = s.financialYear || '2026-27';
   $('setFooterEn').value = s.footerNoteEn || '';
   $('setFooterTa').value = sanitizeTamilFooter(s.footerNoteTa);
+  if ($('setBankHolder')) $('setBankHolder').value = s.bankHolderName || '';
+  if ($('setBankName')) $('setBankName').value = s.bankName || '';
+  if ($('setBankAcc')) $('setBankAcc').value = s.bankAccountNo || '';
+  if ($('setBankIfsc')) $('setBankIfsc').value = s.bankIfsc || '';
+  if ($('setBankBranch')) $('setBankBranch').value = s.bankBranch || '';
+  if ($('setUpiId')) $('setUpiId').value = s.upiId || 'vanurfpcl@fbl';
+  if ($('setSecondaryBackupDir')) $('setSecondaryBackupDir').value = s.secondaryBackupDir || '';
   $('setDefaultGSTMode').value = (s.gstDefaultOn === true) ? 'true' : 'false';
   if ($('setMasterPin')) $('setMasterPin').value = s.masterPin || '1234';
+  loadBackupStatus();
 
   // Hardware Printer Configuration (Direct Silent Hardware Printing)
   if ($('setPrinterInterface')) $('setPrinterInterface').value = s.printerInterface || 'browser';
@@ -4112,39 +4254,69 @@ function generateRandomPin() {
   }
 }
 
-// Store Logo Upload & Reset Handlers
-function handleLogoUpload(input, type) {
+// Store Logo Upload & Reset Handlers (with automatic client-side resize/compression <= 300x300)
+function resizeLogoDataUrl(file, maxDim = 300) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Failed to read image file'));
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onerror = () => resolve(e.target.result); // fallback to raw dataUrl (e.g. SVG)
+      img.onload = () => {
+        let w = img.width || maxDim;
+        let h = img.height || maxDim;
+        if (w > maxDim || h > maxDim) {
+          const scale = Math.min(maxDim / w, maxDim / h);
+          w = Math.max(1, Math.round(w * scale));
+          h = Math.max(1, Math.round(h * scale));
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const isJpeg = file.type === 'image/jpeg' || file.type === 'image/jpg';
+        resolve(isJpeg ? canvas.toDataURL('image/jpeg', 0.85) : canvas.toDataURL('image/png'));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleLogoUpload(input, type) {
   if (!input.files || !input.files[0]) return;
   const file = input.files[0];
   if (!file.type.startsWith('image/')) {
     showToast('⚠️ Please select a valid image file (PNG, JPG, WebP, SVG)', 'warning', 3500);
     return;
   }
-  if (file.size > 2 * 1024 * 1024) {
-    showToast('⚠️ Image size exceeds 2MB. Please select a smaller logo.', 'warning', 3500);
+  if (file.size > 5 * 1024 * 1024) {
+    showToast('⚠️ Image size exceeds 5MB. Please select a smaller logo.', 'warning', 3500);
     return;
   }
 
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const dataUrl = e.target.result;
+  try {
+    const dataUrl = await resizeLogoDataUrl(file, 300);
     if (type === 'primary') {
       if ($('previewLogoPrimary')) {
         $('previewLogoPrimary').src = dataUrl;
         $('previewLogoPrimary').style.display = 'block';
       }
       SETTINGS.logoPrimary = dataUrl;
-      showToast('✅ Primary logo uploaded! Click Save Business Profile to apply.', 'success', 3000);
+      showToast('✅ Primary logo resized & ready! Click Save Business Profile to apply.', 'success', 3000);
     } else if (type === 'secondary') {
       if ($('previewLogoSecondary')) {
         $('previewLogoSecondary').src = dataUrl;
         $('previewLogoSecondary').style.display = 'block';
       }
       SETTINGS.logoSecondary = dataUrl;
-      showToast('✅ Secondary brand logo uploaded! Click Save Business Profile to apply.', 'success', 3000);
+      showToast('✅ Secondary logo resized & ready! Click Save Business Profile to apply.', 'success', 3000);
     }
-  };
-  reader.readAsDataURL(file);
+  } catch (err) {
+    showToast('❌ Could not process logo image: ' + err.message, 'danger', 3500);
+  }
 }
 
 function resetLogo(type) {
@@ -4199,6 +4371,13 @@ async function saveSettingsForm() {
     footerNoteTa: sanitizeTamilFooter($('setFooterTa').value),
     logoPrimary: (SETTINGS && SETTINGS.logoPrimary) || '/assets/vfpcl-logo.jpg',
     logoSecondary: (SETTINGS && SETTINGS.logoSecondary) || '',
+    bankHolderName: $('setBankHolder') ? $('setBankHolder').value.trim() : (SETTINGS.bankHolderName || ''),
+    bankName: $('setBankName') ? $('setBankName').value.trim() : (SETTINGS.bankName || ''),
+    bankAccountNo: $('setBankAcc') ? $('setBankAcc').value.trim() : (SETTINGS.bankAccountNo || ''),
+    bankIfsc: $('setBankIfsc') ? $('setBankIfsc').value.trim().toUpperCase() : (SETTINGS.bankIfsc || ''),
+    bankBranch: $('setBankBranch') ? $('setBankBranch').value.trim() : (SETTINGS.bankBranch || ''),
+    upiId: $('setUpiId') ? $('setUpiId').value.trim() : (SETTINGS.upiId || 'vanurfpcl@fbl'),
+    secondaryBackupDir: $('setSecondaryBackupDir') ? $('setSecondaryBackupDir').value.trim() : (SETTINGS.secondaryBackupDir || ''),
     defaultPrinter: $('setPaperSize') ? $('setPaperSize').value : (SETTINGS.paperSize || 'a4'),
     gstDefaultOn: $('setDefaultGSTMode').value === 'true',
     masterPin: masterPin,
@@ -4750,3 +4929,73 @@ async function restoreBackupFile(input) {
 
 // Bootstrap on DOM Load
 window.addEventListener('DOMContentLoaded', initApp);
+
+// --------------------------------------------------------------------------
+// Phase 1 & 2 Helpers: POS B2B Toggle, Backup Now & Styled Confirm Modal
+// --------------------------------------------------------------------------
+function togglePosB2BDetails() {
+  const row = $('gstDetailsRow');
+  const btn = $('btnToggleB2BDetails');
+  if (!row) return;
+  const isHidden = row.style.display === 'none' || row.style.display === '';
+  row.style.display = isHidden ? 'flex' : 'none';
+  if (btn) btn.textContent = isHidden ? '− Hide B2B / Address' : '+ B2B / Address';
+}
+
+async function loadBackupStatus() {
+  const el = $('backupStatusText');
+  if (!el || !IS_MASTER_MODE) return;
+  try {
+    const res = await api('GET', '/api/backup/now');
+    if (res.lastBackup) {
+      el.innerHTML = `✅ Last Auto-Backup: <b>${escapeHtml(res.lastBackup)}</b> (${res.count || 0} snapshots stored)`;
+    } else {
+      el.innerHTML = `ℹ️ No snapshots yet in <code>${escapeHtml(res.primaryDir || 'backups')}</code>`;
+    }
+  } catch (err) {
+    el.textContent = 'Backup status unavailable';
+  }
+}
+
+async function triggerBackupNow() {
+  try {
+    showToast('💾 Creating database snapshot...', 'info', 2500);
+    const res = await api('POST', '/api/backup/now');
+    loadBackupStatus();
+    if (res.secondaryWarning) {
+      showToast(`⚠️ Primary backup saved, secondary folder error: ${res.secondaryWarning}`, 'warning', 5000);
+    } else if (res.secondaryPath) {
+      showToast(`✅ Backup saved to primary & secondary folder!`, 'success', 4000);
+    } else {
+      showToast(`✅ Database backup snapshot created!`, 'success', 3500);
+    }
+  } catch (err) {
+    showToast(`❌ Backup failed: ${err.message}`, 'danger', 4500);
+  }
+}
+
+let _appConfirmResolver = null;
+function showAppConfirm(title, message, okLabel = 'Confirm') {
+  return new Promise((resolve) => {
+    const modal = $('appConfirmModal');
+    if (!modal) {
+      resolve(window.confirm(message));
+      return;
+    }
+    _appConfirmResolver = resolve;
+    if ($('appConfirmTitle')) $('appConfirmTitle').textContent = title || 'Confirm Action';
+    if ($('appConfirmMessage')) $('appConfirmMessage').textContent = message || '';
+    if ($('appConfirmOkBtn')) $('appConfirmOkBtn').textContent = okLabel;
+    modal.classList.add('active');
+  });
+}
+
+function resolveAppConfirm(result) {
+  const modal = $('appConfirmModal');
+  if (modal) modal.classList.remove('active');
+  if (_appConfirmResolver) {
+    const fn = _appConfirmResolver;
+    _appConfirmResolver = null;
+    fn(!!result);
+  }
+}

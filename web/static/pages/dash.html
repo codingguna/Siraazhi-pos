@@ -1,7 +1,7 @@
     <!-- 2. DASHBOARD SECTION -->
     <section id="tab-dash" class="tab-pane">
       <div class="dash-grid">
-        <div class="kpi-card">
+        <div class="kpi-card clickable-kpi" onclick="switchTab('bills')" title="View Sales & Invoices">
           <div class="kpi-icon">💰</div>
           <div class="kpi-body">
             <div class="kpi-title">Today's Sales</div>
@@ -10,7 +10,7 @@
           </div>
         </div>
 
-        <div class="kpi-card">
+        <div class="kpi-card clickable-kpi" onclick="switchTab('bills')" title="View Monthly Invoices">
           <div class="kpi-icon">📅</div>
           <div class="kpi-body">
             <div class="kpi-title">This Month Sales</div>
@@ -19,7 +19,7 @@
           </div>
         </div>
 
-        <div class="kpi-card">
+        <div class="kpi-card clickable-kpi" onclick="switchTab('inventory')" title="Open Stock & Catalog">
           <div class="kpi-icon">🛢</div>
           <div class="kpi-body">
             <div class="kpi-title">Total Stock Valuation</div>
@@ -80,12 +80,12 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th>Product Category &amp; Sold Item Name</th>
-                <th>Volume / Units Sold</th>
-                <th>Cash Sales (₹)</th>
-                <th>Bank / UPI Sales (₹)</th>
-                <th>Total Sales (₹)</th>
-                <th>Revenue Share (%)</th>
+                <th class="sortable-th" onclick="sortDashCategoryTable('name')">Product Category &amp; Sold Item Name <span class="sort-icon" id="thSort_dash_name">↕</span></th>
+                <th class="sortable-th" onclick="sortDashCategoryTable('qty')">Volume / Units Sold <span class="sort-icon" id="thSort_dash_qty">↕</span></th>
+                <th class="sortable-th" onclick="sortDashCategoryTable('cash')">Cash Sales (₹) <span class="sort-icon" id="thSort_dash_cash">↕</span></th>
+                <th class="sortable-th" onclick="sortDashCategoryTable('upi')">Bank / UPI Sales (₹) <span class="sort-icon" id="thSort_dash_upi">↕</span></th>
+                <th class="sortable-th" onclick="sortDashCategoryTable('total')">Total Sales (₹) <span class="sort-icon" id="thSort_dash_total">▼</span></th>
+                <th class="sortable-th" onclick="sortDashCategoryTable('share')">Revenue Share (%) <span class="sort-icon" id="thSort_dash_share">↕</span></th>
               </tr>
             </thead>
             <tbody id="dashCategorySummaryBody">

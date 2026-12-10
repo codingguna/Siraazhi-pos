@@ -151,9 +151,13 @@ func BuildReceiptESC(bill *db.Bill, s *db.Settings, paperSize string, autoCut bo
 		buf.WriteString(alignCenter(contactLine, width) + "\n")
 	}
 
-	if bill.GSTOn && s.Gstin != "" {
+	companyGstin := s.Gstin
+	if companyGstin == "" {
+		companyGstin = "33AAJCV1242R1ZY"
+	}
+	if companyGstin != "" {
 		buf.Write(cmdBoldOn)
-		buf.WriteString(alignCenter("GSTIN: "+s.Gstin, width) + "\n")
+		buf.WriteString(alignCenter("GSTIN: "+companyGstin, width) + "\n")
 		buf.Write(cmdBoldOff)
 	}
 

@@ -2640,7 +2640,88 @@ func AutoDailyBackup(keepDays int) (string, error) {
 	}
 
 	cleanOldBackups(backupDir, keepDays)
+	if s, err := GetSettings(); err == nil && strings.TrimSpace(s.SecondaryBackupDir) != "" {
+		_, _ = copyBackupToDir(targetFile, s.SecondaryBackupDir, keepDays)
+	}
 	return targetFile, nil
+}
+
+// BackupNow forces an immediate timestamped SQLite snapshot and copies it to SecondaryBackupDir if configured.
+func BackupNow(keepDays int) (primaryPath string, secondaryPath string, secondaryWarning string, err error) {
+	if currentDBPath == "" || DB == nil {
+		return "", "", "", fmt.Errorf("database not initialized")
+	}
+	backupDir := filepath.Join(filepath.Dir(currentDBPath), "backups")
+	if err := os.MkdirAll(backupDir, 0755); err != nil {
+		return "", "", "", fmt.Errorf("create backup dir failed: %w", err)
+	}
+
+	stamp := time.Now().Format("20060102_150405")
+	primaryPath = filepath.Join(backupDir, fmt.Sprintf("pos_auto_%s.db", stamp))
+
+	lock.Lock()
+	_, execErr := DB.Exec("VACUUM INTO ?", primaryPath)
+	lock.Unlock()
+	if execErr != nil {
+		return "", "", "", fmt.Errorf("vacuum into failed: %w", execErr)
+	}
+	cleanOldBackups(backupDir, keepDays)
+
+	if s, err := GetSettings(); err == nil && strings.TrimSpace(s.SecondaryBackupDir) != "" {
+		secPath, secErr := copyBackupToDir(primaryPath, s.SecondaryBackupDir, keepDays)
+		if secErr != nil {
+			secondaryWarning = secErr.Error()
+		} else {
+			secondaryPath = secPath
+		}
+	}
+	return primaryPath, secondaryPath, secondaryWarning, nil
+}
+
+// GetBackupStatus returns the latest backup timestamp, primary directory, and backup file count.
+func GetBackupStatus() (lastBackup string, primaryDir string, count int) {
+	if currentDBPath == "" {
+		return "", "", 0
+	}
+	primaryDir = filepath.Join(filepath.Dir(currentDBPath), "backups")
+	entries, err := os.ReadDir(primaryDir)
+	if err != nil {
+		return "", primaryDir, 0
+	}
+	var latest time.Time
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".db") {
+			continue
+		}
+		count++
+		if info, err := entry.Info(); err == nil && info.ModTime().After(latest) {
+			latest = info.ModTime()
+		}
+	}
+	if !latest.IsZero() {
+		lastBackup = latest.Format("2006-01-02 15:04:05")
+	}
+	return lastBackup, primaryDir, count
+}
+
+func copyBackupToDir(srcFile, destDir string, keepDays int) (string, error) {
+	destDir = strings.TrimSpace(destDir)
+	if destDir == "" {
+		return "", nil
+	}
+	if err := os.MkdirAll(destDir, 0755); err != nil {
+		return "", fmt.Errorf("secondary backup folder unavailable: %w", err)
+	}
+	data, err := os.ReadFile(srcFile)
+	if err != nil {
+		return "", err
+	}
+	destFile := filepath.Join(destDir, filepath.Base(srcFile))
+	if err := os.WriteFile(destFile, data, 0644); err != nil {
+		return "", err
+	}
+	cleanOldBackups(destDir, keepDays)
+	return destFile, nil
 }
 
 func cleanOldBackups(backupDir string, keepDays int) {

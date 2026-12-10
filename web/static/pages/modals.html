@@ -684,4 +684,21 @@
   </div>
 
   <!-- TOAST NOTIFICATION CONTAINER -->
+  <!-- Styled In-App Confirmation Modal -->
+  <div class="modal-overlay" id="appConfirmModal" style="z-index:2000;">
+    <div class="modal-card" style="max-width:430px;">
+      <div class="modal-header">
+        <h3 id="appConfirmTitle" style="margin:0;">Confirm Action</h3>
+        <button type="button" class="close-btn" onclick="resolveAppConfirm(false)">✕</button>
+      </div>
+      <div class="modal-body" style="padding:16px 20px;">
+        <p id="appConfirmMessage" style="margin:0; font-size:13.5px; color:#334155; line-height:1.5; white-space:pre-line;"></p>
+      </div>
+      <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px; padding:12px 20px; border-top:1px solid #e2e8f0;">
+        <button type="button" class="btn btn-outline" onclick="resolveAppConfirm(false)">Cancel</button>
+        <button type="button" class="btn btn-primary" id="appConfirmOkBtn" onclick="resolveAppConfirm(true)">Confirm</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toastNotificationContainer" class="toast-container"></div>

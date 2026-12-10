@@ -60,6 +60,39 @@
                 <input type="text" id="setFooterTa">
               </div>
             </div>
+
+            <!-- Bank Account Details for A4 Wholesale Invoices -->
+            <div style="border-top:1px dashed #cbd5e1; padding-top:12px; margin-top:6px;">
+              <h4 style="margin:0 0 8px 0; font-size:13.5px; color:#1e293b;">🏦 Bank Account Details (Printed on A4 Invoices &amp; PDFs)</h4>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Account Holder Name:</label>
+                  <input type="text" id="setBankHolder" placeholder="e.g. Vanur Farmer Producer Co. Ltd">
+                </div>
+                <div class="form-group">
+                  <label>Bank Name:</label>
+                  <input type="text" id="setBankName" placeholder="e.g. State Bank of India">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Account Number:</label>
+                  <input type="text" id="setBankAcc" placeholder="e.g. 30123456789">
+                </div>
+                <div class="form-group">
+                  <label>IFSC Code:</label>
+                  <input type="text" id="setBankIfsc" placeholder="e.g. SBIN0001234" style="text-transform:uppercase;">
+                </div>
+                <div class="form-group">
+                  <label>Branch:</label>
+                  <input type="text" id="setBankBranch" placeholder="e.g. Vanur">
+                </div>
+                <div class="form-group">
+                  <label>UPI ID (for Bill Payment QR):</label>
+                  <input type="text" id="setUpiId" placeholder="e.g. vanurfpcl@fbl">
+                </div>
+              </div>
+            </div>
             <!-- Store Branding & Logo Upload -->
             <div style="border-top:1px dashed #cbd5e1; padding-top:14px; margin-top:8px;">
               <h4 style="margin:0 0 10px 0; font-size:14px; color:#1e293b; display:flex; align-items:center; gap:6px;">
@@ -302,12 +335,18 @@
             <button class="btn btn-primary" style="margin-top:10px; width:100%;" onclick="saveSettingsForm()">💾 Save All Configuration & Printer Properties</button>
           </div>
 
-          <h3 style="margin-top:25px;">💾 Data Backup & Disaster Recovery</h3>
-          <p class="muted-text">Safeguard your records: download a copy onto a pen drive weekly.</p>
+          <h3 style="margin-top:25px;">💾 Data Backup &amp; Disaster Recovery</h3>
+          <p class="muted-text" style="font-size:12px;">Auto-snapshots run daily. Optionally mirror every backup to a USB drive, D:\Backups, or local Google Drive / OneDrive folder.</p>
+          <div id="backupStatusText" style="font-size:12px; font-weight:600; color:#15803d; background:#f0fdf4; border:1px solid #bbf7d0; padding:8px 12px; border-radius:6px; margin-bottom:10px;">Checking backup status...</div>
+          <div class="form-group" style="margin-bottom:10px;">
+            <label>Secondary Backup Folder (Optional — USB / D:\ Drive / Cloud Sync):</label>
+            <input type="text" id="setSecondaryBackupDir" placeholder="e.g. D:\SiraazhiBackups or E:\POS_Backup">
+          </div>
           <div class="form-row">
-            <button class="btn btn-outline" onclick="downloadBackupJSON()">⬇ Download Full Backup (.json)</button>
+            <button type="button" class="btn btn-primary" onclick="triggerBackupNow()">💾 Backup Now (.db)</button>
+            <button type="button" class="btn btn-outline" onclick="downloadBackupJSON()">⬇ Export Backup (.json)</button>
             <label class="btn btn-outline file-btn">
-              ⬆ Restore Backup
+              ⬆ Restore Backup (.json)
               <input type="file" id="backupFileInput" accept=".json" onchange="restoreBackupFile(this)" style="display:none;">
             </label>
           </div>

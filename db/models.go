@@ -50,6 +50,17 @@ type Settings struct {
 	LogoPrimary   string `json:"logoPrimary"`   // Primary Company Logo (Single default)
 	LogoSecondary string `json:"logoSecondary"` // Optional Secondary Brand Logo
 
+	// Bank Account Details (Printed on A4 Wholesale Invoices & PDFs)
+	BankName       string `json:"bankName"`
+	BankAccountNo  string `json:"bankAccountNo"`
+	BankIFSC       string `json:"bankIfsc"`
+	BankBranch     string `json:"bankBranch"`
+	BankHolderName string `json:"bankHolderName"`
+	UpiID          string `json:"upiId"`
+
+	// Secondary / External Backup Destination (e.g., D:\Backups, USB drive, OneDrive/Google Drive sync folder)
+	SecondaryBackupDir string `json:"secondaryBackupDir"`
+
 	// Hardware Printer Configuration (Direct Zero-Dialog Printing & Multi-Printer)
 	PrinterInterface          string `json:"printerInterface"`    // "spooler" (Windows USB/driver), "network" (LAN TCP/IP), "browser" (manual dialog)
 	PrinterTarget             string `json:"printerTarget"`       // Windows printer name (e.g. "POS-80") or IP ("192.168.1.150")

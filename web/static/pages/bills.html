@@ -17,12 +17,22 @@
           </div>
         </div>
 
-        <!-- Multi-Format Export Bar -->
-        <div class="export-banner" id="billsExportBar">
-          <span class="export-title">Export Sales Data:</span>
-          <button class="btn-export btn-excel" onclick="exportSalesExcel()">📗 Export Excel (.xlsx)</button>
-          <button class="btn-export btn-csv" onclick="exportSalesCSV()">📄 Export CSV</button>
-          <button class="btn-export btn-pdf" onclick="exportSalesPDF()">📑 Export PDF Summary</button>
+        <!-- Multi-Format Export Bar & Live Filters -->
+        <div class="export-banner" id="billsExportBar" style="justify-content:space-between; flex-wrap:wrap; gap:10px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="export-title">Export Sales Data:</span>
+            <button class="btn-export btn-excel" onclick="exportSalesExcel()">📗 Export Excel (.xlsx)</button>
+            <button class="btn-export btn-csv" onclick="exportSalesCSV()">📄 Export CSV</button>
+            <button class="btn-export btn-pdf" onclick="exportSalesPDF()">📑 Export PDF Summary</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="billsSearchInput" placeholder="🔍 Search Bill No, Name, Mobile..." oninput="filterAndRenderBills()" style="padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:12.5px; min-width:210px;">
+            <select id="billsPayFilter" onchange="filterAndRenderBills()" style="padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:12.5px; background:#fff;">
+              <option value="all">All Status</option>
+              <option value="paid">Paid Only</option>
+              <option value="due">Pending Due</option>
+            </select>
+          </div>
         </div>
 
         <!-- 1. SALES INVOICES TABLE -->
@@ -43,6 +53,7 @@
             </thead>
             <tbody id="billsTableBody"></tbody>
           </table>
+          <div class="bills-summary-footer" id="billsSummaryFooter" style="display:none;"></div>
         </div>
 
         <!-- 2. RETURNS & CREDIT NOTES TABLE -->
