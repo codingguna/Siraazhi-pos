@@ -392,35 +392,6 @@ func seedDefaults() error {
 		}
 	}
 
-	// Seed default products if empty
-	var prodCount int
-	if err := DB.QueryRow("SELECT COUNT(*) FROM products").Scan(&prodCount); err != nil {
-		return err
-	}
-	if prodCount == 0 {
-		defaults := []Product{
-			{ID: "coco500", Category: "Coconut", CategoryTa: "தேங்காய்", Variant: "500 ml", VariantMl: 500, NameEn: "Coconut Oil 500ml", NameTa: "தேங்காய் எண்ணெய் 500மிலி", HSN: "1513", Barcode: "8901513005001", GSTPct: 5, Price: 140, MRP: 145, Stock: 50, LowAlert: 10, Unit: "Bottle"},
-			{ID: "coco1000", Category: "Coconut", CategoryTa: "தேங்காய்", Variant: "1 Litre", VariantMl: 1000, NameEn: "Coconut Oil 1L", NameTa: "தேங்காய் எண்ணெய் 1லி", HSN: "1513", Barcode: "8901513010001", GSTPct: 5, Price: 270, MRP: 275, Stock: 50, LowAlert: 10, Unit: "Bottle"},
-			{ID: "coco5000", Category: "Coconut", CategoryTa: "தேங்காய்", Variant: "5 Litre", VariantMl: 5000, NameEn: "Coconut Oil 5L", NameTa: "தேங்காய் எண்ணெய் 5லி", HSN: "1513", Barcode: "8901513050001", GSTPct: 5, Price: 1325, MRP: 1350, Stock: 20, LowAlert: 5, Unit: "Can"},
-			{ID: "gnut500", Category: "Groundnut", CategoryTa: "நிலக்கடலை", Variant: "500 ml", VariantMl: 500, NameEn: "Groundnut Oil 500ml", NameTa: "நிலக்கடலை எண்ணெய் 500மிலி", HSN: "1512", Barcode: "8901512005001", GSTPct: 5, Price: 110, MRP: 115, Stock: 50, LowAlert: 10, Unit: "Bottle"},
-			{ID: "gnut1000", Category: "Groundnut", CategoryTa: "நிலக்கடலை", Variant: "1 Litre", VariantMl: 1000, NameEn: "Groundnut Oil 1L", NameTa: "நிலக்கடலை எண்ணெய் 1லி", HSN: "1512", Barcode: "8901512010001", GSTPct: 5, Price: 210, MRP: 220, Stock: 50, LowAlert: 10, Unit: "Bottle"},
-			{ID: "gnut5000", Category: "Groundnut", CategoryTa: "நிலக்கடலை", Variant: "5 Litre", VariantMl: 5000, NameEn: "Groundnut Oil 5L", NameTa: "நிலக்கடலை எண்ணெய் 5லி", HSN: "1512", Barcode: "8901512050001", GSTPct: 5, Price: 1025, MRP: 1050, Stock: 20, LowAlert: 5, Unit: "Can"},
-			{ID: "ses500", Category: "Sesame", CategoryTa: "எள்", Variant: "500 ml", VariantMl: 500, NameEn: "Sesame Oil 500ml", NameTa: "நல்லெண்ணெய் 500மிலி", HSN: "1515", Barcode: "8901515005001", GSTPct: 5, Price: 195, MRP: 199, Stock: 50, LowAlert: 10, Unit: "Bottle"},
-			{ID: "ses1000", Category: "Sesame", CategoryTa: "எள்", Variant: "1 Litre", VariantMl: 1000, NameEn: "Sesame Oil 1L", NameTa: "நல்லெண்ணெய் 1லி", HSN: "1515", Barcode: "8901515010001", GSTPct: 5, Price: 380, MRP: 390, Stock: 50, LowAlert: 10, Unit: "Bottle"},
-			{ID: "ses5000", Category: "Sesame", CategoryTa: "எள்", Variant: "5 Litre", VariantMl: 5000, NameEn: "Sesame Oil 5L", NameTa: "நல்லெண்ணெய் 5லி", HSN: "1515", Barcode: "8901515050001", GSTPct: 5, Price: 1875, MRP: 1900, Stock: 20, LowAlert: 5, Unit: "Can"},
-		}
-		for _, p := range defaults {
-			_, err := DB.Exec(`INSERT INTO products 
-				(id, category, category_ta, variant, variant_ml, name_en, name_ta, hsn, barcode, gst_pct, price, mrp, stock, low_alert, unit)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-				p.ID, p.Category, p.CategoryTa, p.Variant, p.VariantMl, p.NameEn, p.NameTa, p.HSN, p.Barcode, p.GSTPct, p.Price, p.MRP, p.Stock, p.LowAlert, p.Unit,
-			)
-			if err != nil {
-				return err
-			}
-		}
-	}
-
 	// Seed default product categories if empty
 	var catCount int
 	if err := DB.QueryRow("SELECT COUNT(*) FROM categories").Scan(&catCount); err == nil && catCount == 0 {
@@ -446,7 +417,7 @@ func seedDefaults() error {
 func cleanTamilBrand(ta string) string {
 	t := strings.TrimSpace(ta)
 	if t == "" || strings.Contains(t, "?") || strings.Contains(t, "à®") || strings.Contains(t, "à¯") || strings.Contains(t, "\u00e0\u00ae") {
-		return "சீராழி"
+		return ""
 	}
 	return t
 }

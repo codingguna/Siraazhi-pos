@@ -4084,12 +4084,12 @@ function applySettingsToUI() {
   const brandTamil = document.querySelector('.brand-tamil');
   if (brandTamil && SETTINGS.brandEn) {
     const isTaMoji = !SETTINGS.brandTa || SETTINGS.brandTa.includes('?') || SETTINGS.brandTa.includes('à®') || SETTINGS.brandTa.includes('à¯') || /[\u0080-\u00ff]/.test(SETTINGS.brandTa);
-    const ta = isTaMoji ? 'சீராழி' : SETTINGS.brandTa;
-    brandTamil.innerHTML = `${ta} <span class="brand-en">${SETTINGS.brandEn}</span>`;
+    const ta = isTaMoji ? '' : SETTINGS.brandTa.trim();
+    brandTamil.innerHTML = ta ? `${ta} <span class="brand-en">${SETTINGS.brandEn}</span>` : `<span class="brand-en">${SETTINGS.brandEn}</span>`;
   }
   const brandSub = document.querySelector('.brand-sub');
   if (brandSub && SETTINGS.companyName) {
-    brandSub.textContent = `${SETTINGS.companyName} • ${SETTINGS.tagline || 'Pure Traditional chekku Oils'}`;
+    brandSub.textContent = SETTINGS.tagline ? `${SETTINGS.companyName} • ${SETTINGS.tagline}` : SETTINGS.companyName;
   }
   const hdrLogo = $('headerBrandLogo');
   if (hdrLogo && SETTINGS && SETTINGS.logoPrimary) {
@@ -4098,10 +4098,10 @@ function applySettingsToUI() {
 }
 
 function sanitizeTamilBrand(val) {
-  if (!val || typeof val !== 'string') return 'சீராழி';
+  if (!val || typeof val !== 'string') return '';
   const trimmed = val.trim();
   if (!trimmed || trimmed.includes('?') || trimmed.includes('à®') || trimmed.includes('à¯') || /[\u0080-\u00ff]/.test(trimmed)) {
-    return 'சீராழி';
+    return '';
   }
   return trimmed;
 }
@@ -5019,7 +5019,6 @@ function openOnboardingWizard(isManual) {
   if ($('obFssai')) $('obFssai').value = s.fssai || '';
   if ($('obUpiId')) $('obUpiId').value = s.upiId || '';
   if ($('obMasterPin')) $('obMasterPin').value = '';
-  if ($('obClearSampleProducts')) $('obClearSampleProducts').checked = !isManual && !s.onboardingCompleted;
   modal.classList.add('active');
 }
 
@@ -5078,12 +5077,6 @@ async function saveOnboardingWizard() {
 
   try {
     SETTINGS = await api('POST', '/api/settings', updated);
-    if ($('obClearSampleProducts')?.checked) {
-      await api('POST', '/api/products/clear-sample', {});
-      PRODUCTS = await api('GET', '/api/products');
-      renderProductsGrid();
-      if (typeof loadInventoryTable === 'function') loadInventoryTable();
-    }
     applySettingsToUI();
     populateSettingsForm();
     closeOnboardingWizard();

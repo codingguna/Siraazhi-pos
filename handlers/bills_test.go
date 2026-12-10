@@ -21,6 +21,8 @@ func setupTestDBForHandlers(t *testing.T) string {
 	if err := db.InitDB(dbPath); err != nil {
 		t.Fatalf("Failed to init test DB: %v", err)
 	}
+	_ = db.SaveProduct(db.Product{ID: "coco500", Category: "Coconut", NameEn: "Coconut Oil 500ml", HSN: "1513", Barcode: "8901513005001", GSTPct: 5, Price: 140, MRP: 145, Stock: 50, LowAlert: 10, Unit: "Bottle"})
+	_ = db.SaveProduct(db.Product{ID: "gnut1000", Category: "Groundnut", NameEn: "Groundnut Oil 1L", HSN: "1512", Barcode: "8901512010001", GSTPct: 5, Price: 210, MRP: 220, Stock: 50, LowAlert: 10, Unit: "Bottle"})
 	return tmpDir
 }
 
