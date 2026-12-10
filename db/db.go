@@ -392,6 +392,29 @@ func seedDefaults() error {
 		}
 	}
 
+	// Seed 3 starter 1L products if empty
+	var prodCount int
+	if err := DB.QueryRow("SELECT COUNT(*) FROM products").Scan(&prodCount); err != nil {
+		return err
+	}
+	if prodCount == 0 {
+		defaults := []Product{
+			{ID: "coco1000", Category: "Coconut", CategoryTa: "தேங்காய்", Variant: "1 Litre", VariantMl: 1000, NameEn: "Coconut Oil 1L", NameTa: "தேங்காய் எண்ணெய் 1லி", HSN: "1513", Barcode: "8901513010001", GSTPct: 5, Price: 270, MRP: 275, Stock: 50, LowAlert: 10, Unit: "Bottle"},
+			{ID: "gnut1000", Category: "Groundnut", CategoryTa: "நிலக்கடலை", Variant: "1 Litre", VariantMl: 1000, NameEn: "Groundnut Oil 1L", NameTa: "நிலக்கடலை எண்ணெய் 1லி", HSN: "1512", Barcode: "8901512010001", GSTPct: 5, Price: 210, MRP: 220, Stock: 50, LowAlert: 10, Unit: "Bottle"},
+			{ID: "ses1000", Category: "Sesame", CategoryTa: "எள்", Variant: "1 Litre", VariantMl: 1000, NameEn: "Sesame Oil 1L", NameTa: "நல்லெண்ணெய் 1லி", HSN: "1515", Barcode: "8901515010001", GSTPct: 5, Price: 380, MRP: 390, Stock: 50, LowAlert: 10, Unit: "Bottle"},
+		}
+		for _, p := range defaults {
+			_, err := DB.Exec(`INSERT INTO products 
+				(id, category, category_ta, variant, variant_ml, name_en, name_ta, hsn, barcode, gst_pct, price, mrp, stock, low_alert, unit)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+				p.ID, p.Category, p.CategoryTa, p.Variant, p.VariantMl, p.NameEn, p.NameTa, p.HSN, p.Barcode, p.GSTPct, p.Price, p.MRP, p.Stock, p.LowAlert, p.Unit,
+			)
+			if err != nil {
+				return err
+			}
+		}
+	}
+
 	// Seed default product categories if empty
 	var catCount int
 	if err := DB.QueryRow("SELECT COUNT(*) FROM categories").Scan(&catCount); err == nil && catCount == 0 {
