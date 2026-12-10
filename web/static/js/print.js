@@ -226,46 +226,17 @@ const PrintEngine = {
         ${taxBreakdown}
 
         ${(() => {
+          if (s && s.showUpiQr === false) return '';
           const upiId = ((s && s.upiId) || '').trim();
           const billAmtNum = Number(bill.grandTotal || 0);
           const upiPayload = this.buildUpiPayURI(upiId, s.companyName || s.brandEn || 'FPO Store', billAmtNum, bill.billNo);
           const upiQr = upiPayload ? this.generateQRDataURL(upiPayload) : '';
-
-          const itemList = bill.items || [];
-          let itemLines = [];
-          let charCount = 0;
-          for (let i = 0; i < itemList.length; i++) {
-            const it = itemList[i];
-            const entry = `${it.nameEn || 'Item'} x${it.qty || 0}=${Number(it.amount || 0).toFixed(0)}`;
-            if (charCount + entry.length > 280 && itemLines.length > 0) {
-              itemLines.push(`+${itemList.length - i} more`);
-              break;
-            }
-            itemLines.push(entry);
-            charCount += entry.length + 2;
-          }
-          const itemsSummary = itemLines.length ? `\nItems: ${itemLines.join('; ')}` : '';
-          const verifyPayload = `${s.brandEn || 'Siraazhi'} | Bill:${bill.billNo || ''} | Date:${bill.date || ''} | Cust:${cust.name || 'Walk-in'}${itemsSummary}\nTotal:INR ${billAmtNum.toFixed(2)}${s.gstin ? ' | GSTIN:' + s.gstin : ''}`;
-          const verifyQr = this.generateQRDataURL(verifyPayload);
-
-          if (!upiQr && !verifyQr) return '';
+          if (!upiQr) return '';
           return `
             <div class="dashed-line"></div>
-            <div style="display:flex; justify-content:space-around; align-items:flex-start; margin:5px 0; text-align:center; gap:6px;">
-              ${upiQr ? `
-                <div style="flex:1;">
-                  <div style="font-size:9px; font-weight:bold;">Pay ${this.formatINR(billAmtNum)}</div>
-                  <img src="${upiQr}" alt="UPI QR" style="width:68px; height:68px; display:block; margin:2px auto;" />
-                  <div style="font-size:8px;">${upiId}</div>
-                </div>
-              ` : ''}
-              ${verifyQr ? `
-                <div style="flex:1;">
-                  <div style="font-size:9px; font-weight:bold;">Verify Bill</div>
-                  <img src="${verifyQr}" alt="Verify QR" style="width:68px; height:68px; display:block; margin:2px auto;" />
-                  <div style="font-size:8px;">Bill &amp; Items</div>
-                </div>
-              ` : ''}
+            <div style="margin:5px 0; text-align:center;">
+              <div style="font-size:9px; font-weight:bold;">Scan to Pay ${this.formatINR(billAmtNum)}</div>
+              <img src="${upiQr}" alt="UPI QR" style="width:68px; height:68px; display:block; margin:2px auto;" />
             </div>
           `;
         })()}
@@ -647,28 +618,14 @@ const PrintEngine = {
           </div>
 
           ${(() => {
-            const hasBank = !!(s.bankName || s.bankAccountNo || s.bankIfsc);
-            const itemList = bill.items || [];
-            let itemLines = [];
-            let charCount = 0;
-            for (let i = 0; i < itemList.length; i++) {
-              const it = itemList[i];
-              const entry = `${it.nameEn || 'Item'} x${it.qty || 0}=${Number(it.amount || 0).toFixed(0)}`;
-              if (charCount + entry.length > 280 && itemLines.length > 0) {
-                itemLines.push(`+${itemList.length - i} more`);
-                break;
-              }
-              itemLines.push(entry);
-              charCount += entry.length + 2;
-            }
-            const itemsSummary = itemLines.length ? `\nItems: ${itemLines.join('; ')}` : '';
-            const qrPayload = `${s.brandEn || s.companyName || 'FPO Store'} | Bill:${bill.billNo || ''} | Date:${bill.date || ''} | Cust:${cust.name || 'Walk-in'}${itemsSummary}\nTotal:INR ${Number(bill.grandTotal || 0).toFixed(2)}${s.gstin ? ' | GSTIN:' + s.gstin : ''}`;
-            const qrDataUrl = !isHalf ? this.generateQRDataURL(qrPayload) : '';
+            const showBank = !(s && s.showBankDetails === false);
+            const hasBank = showBank && !!(s.bankName || s.bankAccountNo || s.bankIfsc);
+            const showUpiQr = !(s && s.showUpiQr === false);
             const upiId = ((s && s.upiId) || '').trim();
             const billAmtNum = Number(bill.grandTotal || 0);
-            const upiPayload = this.buildUpiPayURI(upiId, s.companyName || s.brandEn || 'FPO Store', billAmtNum, bill.billNo);
+            const upiPayload = showUpiQr ? this.buildUpiPayURI(upiId, s.companyName || s.brandEn || 'FPO Store', billAmtNum, bill.billNo) : '';
             const upiQrDataUrl = (!isHalf && upiPayload) ? this.generateQRDataURL(upiPayload) : '';
-            if (!hasBank && !qrDataUrl && !upiQrDataUrl) return '';
+            if (!hasBank && !upiQrDataUrl) return '';
             return `
               <div class="bank-qr-block" style="display:flex; justify-content:space-between; align-items:center; border:1px solid #000; padding:5px 10px; margin-bottom:4px; font-size:9.5px; line-height:1.35;">
                 <div style="flex:1;">
@@ -684,8 +641,8 @@ const PrintEngine = {
                       ${s.bankIfsc ? ` &nbsp;|&nbsp; <b>IFSC:</b> ${s.bankIfsc}` : ''}
                     </div>
                   ` : `
-                    <div style="font-weight:700; color:#333;">Payment &amp; Digital Verification</div>
-                    <div style="color:#555;">Scan UPI QR to pay <b>${this.formatINR(billAmtNum)}</b> (${upiId}) or Verify QR for bill details.</div>
+                    <div style="font-weight:700; color:#333;">UPI Payment</div>
+                    <div style="color:#555;">Scan QR code with any UPI app to pay <b>${this.formatINR(billAmtNum)}</b>.</div>
                   `}
                 </div>
                 <div style="display:flex; align-items:center; gap:12px; margin-left:12px;">
@@ -693,14 +650,6 @@ const PrintEngine = {
                     <div style="text-align:center;">
                       <img src="${upiQrDataUrl}" alt="UPI Pay QR" style="width:62px; height:62px; display:block; margin:0 auto;" />
                       <div style="font-size:7.5px; font-weight:700; color:#15803d; margin-top:1px;">Pay ${this.formatINR(billAmtNum)}</div>
-                      <div style="font-size:6.5px; color:#444;">${upiId}</div>
-                    </div>
-                  ` : ''}
-                  ${qrDataUrl ? `
-                    <div style="text-align:center;">
-                      <img src="${qrDataUrl}" alt="Invoice QR" style="width:62px; height:62px; display:block; margin:0 auto;" />
-                      <div style="font-size:7.5px; font-weight:700; color:#333; margin-top:1px;">Verify Bill</div>
-                      <div style="font-size:6.5px; color:#444;">Bill &amp; Items</div>
                     </div>
                   ` : ''}
                 </div>

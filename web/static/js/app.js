@@ -4196,6 +4196,8 @@ function populateSettingsForm() {
 
   togglePrinterInterfaceUI();
   toggleSecPrinterUI();
+  if ($('setShowBankDetails')) $('setShowBankDetails').checked = (s.showBankDetails !== false);
+  if ($('setShowUpiQr')) $('setShowUpiQr').checked = (s.showUpiQr !== false);
   loadAutoStartupStatus();
 }
 
@@ -4388,6 +4390,8 @@ async function saveSettingsForm() {
     bankIfsc: $('setBankIfsc') ? $('setBankIfsc').value.trim().toUpperCase() : (SETTINGS.bankIfsc || ''),
     bankBranch: $('setBankBranch') ? $('setBankBranch').value.trim() : (SETTINGS.bankBranch || ''),
     upiId: $('setUpiId') ? $('setUpiId').value.trim() : (SETTINGS.upiId || ''),
+    showBankDetails: $('setShowBankDetails') ? $('setShowBankDetails').checked : (SETTINGS.showBankDetails !== false),
+    showUpiQr: $('setShowUpiQr') ? $('setShowUpiQr').checked : (SETTINGS.showUpiQr !== false),
     secondaryBackupDir: $('setSecondaryBackupDir') ? $('setSecondaryBackupDir').value.trim() : (SETTINGS.secondaryBackupDir || ''),
     defaultPrinter: $('setPaperSize') ? $('setPaperSize').value : (SETTINGS.paperSize || 'a4'),
     gstDefaultOn: $('setDefaultGSTMode').value === 'true',

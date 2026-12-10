@@ -55,8 +55,10 @@ type Settings struct {
 	BankAccountNo  string `json:"bankAccountNo"`
 	BankIFSC       string `json:"bankIfsc"`
 	BankBranch     string `json:"bankBranch"`
-	BankHolderName string `json:"bankHolderName"`
-	UpiID          string `json:"upiId"`
+	BankHolderName  string `json:"bankHolderName"`
+	UpiID           string `json:"upiId"`
+	ShowBankDetails bool   `json:"showBankDetails"`
+	ShowUpiQR       bool   `json:"showUpiQr"`
 
 	// Secondary / External Backup Destination (e.g., D:\Backups, USB drive, OneDrive/Google Drive sync folder)
 	SecondaryBackupDir string `json:"secondaryBackupDir"`

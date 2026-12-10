@@ -1339,20 +1339,22 @@ func drawSingleInvoiceA4GDI(hdc uintptr, bill *db.Bill, s *db.Settings, startYmm
 	drawText(fmt.Sprintf("Balance Due: ₹%.2f", bill.Balance), right-scaleX(85), curY, right, curY+scaleY(4.5*vMult), fTableB, colorBlack, DT_RIGHT|DT_NOPREFIX)
 	curY += scaleY(6 * vMult)
 
-	// Bank Details & Payment/Verification QR Codes Block for A4 Invoices
+	// Bank Details & UPI Payment QR Code Block for A4 Invoices
 	if !isHalf {
-		hasBank := s != nil && (s.BankName != "" || s.BankAccountNo != "" || s.BankIFSC != "")
-		upiPayload, verifyPayload, upiID := buildBillQRPayloads(bill, s)
-		upiImg := generateQRImage(upiPayload, 220)
-		verifyImg := generateQRImage(verifyPayload, 220)
+		hasBank := s != nil && s.ShowBankDetails && (s.BankName != "" || s.BankAccountNo != "" || s.BankIFSC != "")
+		var upiImg image.Image
+		if s != nil && s.ShowUpiQR {
+			upiPayload, _, _ := buildBillQRPayloads(bill, s)
+			upiImg = generateQRImage(upiPayload, 220)
+		}
 
-		if hasBank || upiImg != nil || verifyImg != nil {
-			bankBoxH := scaleY(25)
+		if hasBank || upiImg != nil {
+			bankBoxH := scaleY(24)
 			drawRect(left, curY, right, curY+bankBoxH, hPenBorder, hBrushWhite)
 
 			textRight := right - scaleX(4)
-			if upiImg != nil || verifyImg != nil {
-				textRight = right - scaleX(48)
+			if upiImg != nil {
+				textRight = right - scaleX(26)
 			}
 
 			if hasBank {
@@ -1387,26 +1389,17 @@ func drawSingleInvoiceA4GDI(hdc uintptr, bill *db.Bill, s *db.Settings, startYmm
 					drawText(bankLine2, left+scaleX(3), curY+scaleY(11.5), textRight, curY+scaleY(17.0), fSubBold, colorBlack, DT_LEFT|DT_NOPREFIX)
 				}
 			} else {
-				drawText("PAYMENT & DIGITAL VERIFICATION", left+scaleX(3), curY+scaleY(4.0), textRight, curY+scaleY(8.5), fSubBold, colorBlack, DT_LEFT|DT_NOPREFIX)
-				drawText(fmt.Sprintf("Scan UPI QR to pay ₹%.2f (%s) or Verify QR for items.", bill.GrandTotal, upiID), left+scaleX(3), curY+scaleY(9.5), textRight, curY+scaleY(16.0), fDecl, colorDarkGray, DT_LEFT|DT_WORDBREAK|DT_NOPREFIX)
+				drawText("UPI PAYMENT", left+scaleX(3), curY+scaleY(4.0), textRight, curY+scaleY(8.5), fSubBold, colorBlack, DT_LEFT|DT_NOPREFIX)
+				drawText(fmt.Sprintf("Scan QR code with any UPI app to pay ₹%.2f.", bill.GrandTotal), left+scaleX(3), curY+scaleY(9.5), textRight, curY+scaleY(16.0), fDecl, colorDarkGray, DT_LEFT|DT_WORDBREAK|DT_NOPREFIX)
 			}
 
 			qrSizeX := scaleX(17)
 			qrSizeY := scaleY(17)
 			qrY := curY + scaleY(1.5)
-			if verifyImg != nil {
-				vx := right - scaleX(20)
-				drawImageGDI(hdc, verifyImg, vx, qrY, qrSizeX, qrSizeY)
-				drawText("Verify Bill", vx-scaleX(1), qrY+qrSizeY+scaleY(0.5), vx+qrSizeX+scaleX(1), curY+bankBoxH-scaleY(0.5), fDecl, colorBlack, DT_CENTER|DT_SINGLELINE|DT_NOPREFIX)
-			}
 			if upiImg != nil {
-				ux := right - scaleX(42)
-				if verifyImg == nil {
-					ux = right - scaleX(20)
-				}
+				ux := right - scaleX(20)
 				drawImageGDI(hdc, upiImg, ux, qrY, qrSizeX, qrSizeY)
-				drawText(fmt.Sprintf("Pay ₹%.0f", bill.GrandTotal), ux-scaleX(2), qrY+qrSizeY+scaleY(0.5), ux+qrSizeX+scaleX(2), qrY+qrSizeY+scaleY(3.8), fDecl, colorDarkGreen, DT_CENTER|DT_SINGLELINE|DT_NOPREFIX)
-				drawText(upiID, ux-scaleX(4), qrY+qrSizeY+scaleY(3.5), ux+qrSizeX+scaleX(4), curY+bankBoxH, fDecl, colorDarkGray, DT_CENTER|DT_SINGLELINE|DT_NOPREFIX)
+				drawText(fmt.Sprintf("Pay ₹%.0f", bill.GrandTotal), ux-scaleX(2), qrY+qrSizeY+scaleY(0.8), ux+qrSizeX+scaleX(2), curY+bankBoxH-scaleY(0.5), fDecl, colorDarkGreen, DT_CENTER|DT_SINGLELINE|DT_NOPREFIX)
 			}
 
 			curY += bankBoxH + scaleY(4)
@@ -1628,40 +1621,20 @@ func drawReceipt80mmGDI(hdc uintptr, bill *db.Bill, s *db.Settings) {
 	drawLine(left, curY, right, curY, hPenDashed)
 	curY += scaleY(3)
 
-	// UPI & Verify QR Codes on 80mm GDI Receipt
-	upiPayload, verifyPayload, upiID := buildBillQRPayloads(bill, s)
-	upiImg := generateQRImage(upiPayload, 180)
-	verifyImg := generateQRImage(verifyPayload, 180)
-	if upiImg != nil || verifyImg != nil {
-		qrW := scaleX(18)
-		qrH := scaleY(18)
-		if upiImg != nil && verifyImg != nil {
-			ux := left + scaleX(9)
-			vx := right - scaleX(27)
-			drawText(fmt.Sprintf("Pay ₹%.0f", bill.GrandTotal), ux-scaleX(2), curY, ux+qrW+scaleX(2), curY+scaleY(3.5), fBold80, colorBlack, DT_CENTER|DT_NOPREFIX)
-			drawText("Verify Bill", vx-scaleX(2), curY, vx+qrW+scaleX(2), curY+scaleY(3.5), fBold80, colorBlack, DT_CENTER|DT_NOPREFIX)
-			curY += scaleY(3.8)
-			drawImageGDI(hdc, upiImg, ux, curY, qrW, qrH)
-			drawImageGDI(hdc, verifyImg, vx, curY, qrW, qrH)
-			curY += qrH + scaleY(1)
-			drawText(upiID, ux-scaleX(4), curY, ux+qrW+scaleX(4), curY+scaleY(3.5), fSub80, colorDarkGray, DT_CENTER|DT_NOPREFIX)
-			drawText("Bill & Items", vx-scaleX(4), curY, vx+qrW+scaleX(4), curY+scaleY(3.5), fSub80, colorDarkGray, DT_CENTER|DT_NOPREFIX)
-			curY += scaleY(4.5)
-		} else {
-			singleImg := upiImg
-			label := fmt.Sprintf("Pay ₹%.0f (%s)", bill.GrandTotal, upiID)
-			if singleImg == nil {
-				singleImg = verifyImg
-				label = "Verify Bill & Items"
-			}
+	// UPI Payment QR Code on 80mm GDI Receipt
+	if s != nil && s.ShowUpiQR {
+		upiPayload, _, _ := buildBillQRPayloads(bill, s)
+		if upiImg := generateQRImage(upiPayload, 180); upiImg != nil {
+			qrW := scaleX(18)
+			qrH := scaleY(18)
 			sx := left + (receiptW-qrW)/2
-			drawText(label, left, curY, right, curY+scaleY(3.5), fBold80, colorBlack, DT_CENTER|DT_NOPREFIX)
+			drawText(fmt.Sprintf("Scan to Pay ₹%.0f", bill.GrandTotal), left, curY, right, curY+scaleY(3.5), fBold80, colorBlack, DT_CENTER|DT_NOPREFIX)
 			curY += scaleY(3.8)
-			drawImageGDI(hdc, singleImg, sx, curY, qrW, qrH)
+			drawImageGDI(hdc, upiImg, sx, curY, qrW, qrH)
 			curY += qrH + scaleY(2)
+			drawLine(left, curY, right, curY, hPenDashed)
+			curY += scaleY(3)
 		}
-		drawLine(left, curY, right, curY, hPenDashed)
-		curY += scaleY(3)
 	}
 
 	// 4. Footer

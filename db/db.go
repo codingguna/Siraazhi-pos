@@ -370,6 +370,8 @@ func seedDefaults() error {
 			ThermalSize:         "80mm",
 			DefaultPrinter:      "80mm",
 			MasterPin:           "1234",
+			ShowBankDetails:     true,
+			ShowUpiQR:           true,
 			OnboardingCompleted: false,
 		}
 		data, _ := json.Marshal(defSettings)
@@ -467,6 +469,12 @@ func GetSettings() (Settings, error) {
 		return s, err
 	}
 	err = json.Unmarshal([]byte(raw), &s)
+	if !strings.Contains(raw, `"showBankDetails"`) {
+		s.ShowBankDetails = true
+	}
+	if !strings.Contains(raw, `"showUpiQr"`) {
+		s.ShowUpiQR = true
+	}
 	if strings.TrimSpace(s.MasterPin) == "" {
 		s.MasterPin = "1234"
 	}
