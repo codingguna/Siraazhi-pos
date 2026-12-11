@@ -665,7 +665,8 @@ const PrintEngine = {
             </div>
             <div class="auth-sign">
               <div class="sign-company">For ${s.companyName || 'FARMER PRODUCER COMPANY'}</div>
-              <div class="sign-line" style="margin-top:22px;"></div>
+              ${s.authorisedSign ? `<img src="${s.authorisedSign}" alt="Authorised Signatory" style="max-height:36px; max-width:140px; object-fit:contain; display:block; margin:3px auto 0 auto;" />` : ''}
+              <div class="sign-line" style="margin-top:${s.authorisedSign ? '2px' : '22px'};"></div>
               <span>Authorised Signatory</span>
             </div>
           </div>

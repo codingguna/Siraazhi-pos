@@ -113,7 +113,7 @@
                 <span>🖼 Store Branding Logos</span>
                 <small style="color:#64748b; font-weight:normal; font-size:11.5px;">(Printed on 80mm/58mm thermal receipts & A4 invoices)</small>
               </h4>
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px;">
                 <!-- Primary Logo Card -->
                 <div style="border:1px solid #e2e8f0; border-radius:6px; padding:12px; background:#f8fafc;">
                   <label style="font-weight:700; font-size:12px; display:block; margin-bottom:6px;">Primary Logo (Default / Main):</label>
@@ -144,6 +144,22 @@
                     </div>
                   </div>
                   <small style="color:#64748b; font-size:10.5px;">For dual branding (displayed side-by-side with primary logo).</small>
+                </div>
+
+                <!-- Authorised Signatory Signature Card -->
+                <div style="border:1px solid #e2e8f0; border-radius:6px; padding:12px; background:#f8fafc;">
+                  <label style="font-weight:700; font-size:12px; display:block; margin-bottom:6px;">Authorised Signatory Signature (A4 Bills):</label>
+                  <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
+                    <div id="previewAuthSignContainer" style="width:110px; height:48px; border:1px dashed #cbd5e1; border-radius:4px; display:flex; align-items:center; justify-content:center; background:#fff; overflow:hidden;">
+                      <img id="previewAuthSign" src="" alt="Authorised Signatory" style="max-width:104px; max-height:42px; object-fit:contain; display:none;" />
+                    </div>
+                    <div>
+                      <input type="file" id="fileAuthSign" accept="image/*" style="display:none;" onchange="handleLogoUpload(this, 'sign')" />
+                      <button type="button" class="btn btn-secondary btn-sm" onclick="$('fileAuthSign').click()">Upload Sign</button>
+                      <button type="button" class="btn btn-sm" style="color:#dc2626; background:transparent; border:none; margin-top:4px; padding:2px 4px;" onclick="resetLogo('sign')">Remove</button>
+                    </div>
+                  </div>
+                  <small style="color:#64748b; font-size:10.5px;">Printed above Authorised Signatory on A4 invoices &amp; PDFs.</small>
                 </div>
               </div>
             </div>

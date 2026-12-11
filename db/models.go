@@ -48,8 +48,9 @@ type Settings struct {
 	MasterPin      string   `json:"masterPin"`      // Resettable Master Admin PIN (default "1234")
 
 	// Store Branding Logos (Base64 data URL or relative URL path)
-	LogoPrimary   string `json:"logoPrimary"`   // Primary Company Logo (Single default)
-	LogoSecondary string `json:"logoSecondary"` // Optional Secondary Brand Logo
+	LogoPrimary    string `json:"logoPrimary"`    // Primary Company Logo (Single default)
+	LogoSecondary  string `json:"logoSecondary"`  // Optional Secondary Brand Logo
+	AuthorisedSign string `json:"authorisedSign"` // Optional Authorised Signatory signature image for A4 bills
 
 	// Bank Account Details (Printed on A4 Wholesale Invoices & PDFs)
 	BankName       string `json:"bankName"`

@@ -521,6 +521,8 @@ func SaveLogoDataURL(slot, val string) string {
 	fileName := "primarylogo.png"
 	if slot == "secondary" {
 		fileName = "secondarylogo.png"
+	} else if slot == "sign" {
+		fileName = "authorisedsign.png"
 	}
 	trimmed := strings.TrimSpace(val)
 	if idx := strings.Index(trimmed, "?"); idx != -1 && !strings.HasPrefix(trimmed, "data:") {
@@ -572,6 +574,7 @@ func SaveSettings(s Settings) error {
 	}
 	s.LogoPrimary = SaveLogoDataURL("primary", s.LogoPrimary)
 	s.LogoSecondary = SaveLogoDataURL("secondary", s.LogoSecondary)
+	s.AuthorisedSign = SaveLogoDataURL("sign", s.AuthorisedSign)
 	s.BrandTa = cleanTamilBrand(s.BrandTa)
 	s.FooterNoteTa = cleanTamilFooter(s.FooterNoteTa)
 	data, err := json.Marshal(s)

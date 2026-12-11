@@ -1440,11 +1440,37 @@ func drawSingleInvoiceA4GDI(hdc uintptr, bill *db.Bill, s *db.Settings, startYmm
 	}
 
 	// 6. Signatures & Declaration Block
+	drawAuthSign := func(lineX1, lineX2, lineY, maxH int32) {
+		if s == nil || strings.TrimSpace(s.AuthorisedSign) == "" {
+			return
+		}
+		im := decodeLogoImage(s.AuthorisedSign)
+		if im == nil {
+			return
+		}
+		b := im.Bounds()
+		iw, ih := float64(b.Dx()), float64(b.Dy())
+		if iw <= 0 || ih <= 0 {
+			return
+		}
+		maxW := float64(lineX2 - lineX1 - scaleX(8))
+		scale := maxW / iw
+		if sH := float64(maxH) / ih; sH < scale {
+			scale = sH
+		}
+		dw := int32(iw * scale)
+		dh := int32(ih * scale)
+		dx := lineX1 + ((lineX2 - lineX1) - dw) / 2
+		dy := lineY - dh - scaleY(0.8)
+		drawImageGDI(hdc, im, dx, dy, dw, dh)
+	}
+
 	if isHalf {
 		sigY := targetEndY - scaleY(13.5*vMult)
 		drawLine(left+scaleX(5), sigY, left+scaleX(55), sigY, hPenBorder)
 		drawText("Customer Signature", left+scaleX(5), sigY+scaleY(1.2*vMult), left+scaleX(55), sigY+scaleY(5.5*vMult), fSign, colorBlack, DT_CENTER|DT_NOPREFIX)
 
+		drawAuthSign(right-scaleX(65), right-scaleX(5), sigY, scaleY(9.5*vMult))
 		drawLine(right-scaleX(65), sigY, right-scaleX(5), sigY, hPenBorder)
 		drawText("For "+companyName, right-scaleX(65), sigY+scaleY(1.2*vMult), right-scaleX(5), sigY+scaleY(5.5*vMult), fSign, colorBlack, DT_CENTER|DT_NOPREFIX)
 		drawText("(Authorised Signatory)", right-scaleX(65), sigY+scaleY(5.5*vMult), right-scaleX(5), sigY+scaleY(9.5*vMult), fDecl, colorDarkGray, DT_CENTER|DT_NOPREFIX)
@@ -1452,9 +1478,13 @@ func drawSingleInvoiceA4GDI(hdc uintptr, bill *db.Bill, s *db.Settings, startYmm
 		declY := targetEndY - scaleY(4.5*vMult)
 		drawText("Declaration: We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.", left, declY, right, declY+scaleY(4.5*vMult), fDecl, colorDarkGray, DT_LEFT|DT_NOPREFIX)
 	} else {
+		if s != nil && strings.TrimSpace(s.AuthorisedSign) != "" {
+			curY += scaleY(10 * vMult)
+		}
 		drawLine(left+scaleX(5), curY, left+scaleX(55), curY, hPenBorder)
 		drawText("Customer Signature", left+scaleX(5), curY+scaleY(1.5*vMult), left+scaleX(55), curY+scaleY(6*vMult), fSign, colorBlack, DT_CENTER|DT_NOPREFIX)
 
+		drawAuthSign(right-scaleX(65), right-scaleX(5), curY, scaleY(11*vMult))
 		drawLine(right-scaleX(65), curY, right-scaleX(5), curY, hPenBorder)
 		drawText("For "+companyName, right-scaleX(65), curY+scaleY(1.5*vMult), right-scaleX(5), curY+scaleY(6*vMult), fSign, colorBlack, DT_CENTER|DT_NOPREFIX)
 		drawText("(Authorised Signatory)", right-scaleX(65), curY+scaleY(6.5*vMult), right-scaleX(5), curY+scaleY(11*vMult), fDecl, colorDarkGray, DT_CENTER|DT_NOPREFIX)

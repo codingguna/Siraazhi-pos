@@ -4196,6 +4196,16 @@ function populateSettingsForm() {
       $('previewLogoSecondary').style.display = 'none';
     }
   }
+  const authSign = (s && s.authorisedSign) || '';
+  if ($('previewAuthSign')) {
+    if (authSign) {
+      $('previewAuthSign').src = authSign;
+      $('previewAuthSign').style.display = 'block';
+    } else {
+      $('previewAuthSign').src = '';
+      $('previewAuthSign').style.display = 'none';
+    }
+  }
 
   togglePrinterInterfaceUI();
   toggleSecPrinterUI();
@@ -4329,6 +4339,13 @@ async function handleLogoUpload(input, type) {
       }
       SETTINGS.logoSecondary = dataUrl;
       showToast('✅ Secondary logo resized & ready! Click Save Business Profile to apply.', 'success', 3000);
+    } else if (type === 'sign') {
+      if ($('previewAuthSign')) {
+        $('previewAuthSign').src = dataUrl;
+        $('previewAuthSign').style.display = 'block';
+      }
+      SETTINGS.authorisedSign = dataUrl;
+      showToast('✅ Authorised signature ready! Click Save Business Profile to apply.', 'success', 3000);
     }
   } catch (err) {
     showToast('❌ Could not process logo image: ' + err.message, 'danger', 3500);
@@ -4350,6 +4367,13 @@ function resetLogo(type) {
       $('previewLogoSecondary').style.display = 'none';
     }
     showToast('Secondary brand logo removed (Single Logo mode). Click Save to apply.', 'info', 3000);
+  } else if (type === 'sign') {
+    SETTINGS.authorisedSign = '';
+    if ($('previewAuthSign')) {
+      $('previewAuthSign').src = '';
+      $('previewAuthSign').style.display = 'none';
+    }
+    showToast('Authorised signature removed. Click Save to apply.', 'info', 3000);
   }
 }
 
@@ -4388,6 +4412,7 @@ async function saveSettingsForm() {
     footerNoteTa: sanitizeTamilFooter($('setFooterTa').value),
     logoPrimary: (SETTINGS && SETTINGS.logoPrimary) || '',
     logoSecondary: (SETTINGS && SETTINGS.logoSecondary) || '',
+    authorisedSign: (SETTINGS && SETTINGS.authorisedSign) || '',
     bankHolderName: $('setBankHolder') ? $('setBankHolder').value.trim() : (SETTINGS.bankHolderName || ''),
     bankName: $('setBankName') ? $('setBankName').value.trim() : (SETTINGS.bankName || ''),
     bankAccountNo: $('setBankAcc') ? $('setBankAcc').value.trim() : (SETTINGS.bankAccountNo || ''),
