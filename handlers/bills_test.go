@@ -7,13 +7,13 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
-	"siraazhi-pos/db"
+	"farm2bill/db"
 	"strings"
 	"testing"
 )
 
 func setupTestDBForHandlers(t *testing.T) string {
-	tmpDir, err := os.MkdirTemp("", "siraazhi_h_test_*")
+	tmpDir, err := os.MkdirTemp("", "farm2bill_h_test_*")
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
@@ -345,7 +345,7 @@ func TestSplitPaymentBill(t *testing.T) {
 		"date": "2026-10-28",
 		"customer": map[string]string{
 			"name":  "Sundar",
-			"phone": "9876543210",
+			"phone": "9000000000",
 			"state": "Tamil Nadu",
 		},
 		"items": []map[string]interface{}{
@@ -437,7 +437,7 @@ func TestCategoriesAndCustomerCRM(t *testing.T) {
 	}
 
 	// 2. Customer Lookup: First-time phone should be Unregistered
-	reqLookup1 := httptest.NewRequest("GET", "/api/customers/lookup?phone=9876543210", nil)
+	reqLookup1 := httptest.NewRequest("GET", "/api/customers/lookup?phone=9000000000", nil)
 	recLookup1 := httptest.NewRecorder()
 	HandleCustomerLookup(recLookup1, reqLookup1)
 	if recLookup1.Code != http.StatusOK {
@@ -454,7 +454,7 @@ func TestCategoriesAndCustomerCRM(t *testing.T) {
 		"date": "2026-10-28",
 		"customer": {
 			"name": "Karthik Raja",
-			"phone": "9876543210",
+			"phone": "9000000000",
 			"address": "Villupuram",
 			"state": "Tamil Nadu"
 		},
@@ -481,7 +481,7 @@ func TestCategoriesAndCustomerCRM(t *testing.T) {
 	}
 
 	// 4. Customer Lookup again: Should now be Registered!
-	reqLookup2 := httptest.NewRequest("GET", "/api/customers/lookup?phone=9876543210", nil)
+	reqLookup2 := httptest.NewRequest("GET", "/api/customers/lookup?phone=9000000000", nil)
 	recLookup2 := httptest.NewRecorder()
 	HandleCustomerLookup(recLookup2, reqLookup2)
 	var res2 db.CustomerLookupResult
@@ -494,7 +494,7 @@ func TestCategoriesAndCustomerCRM(t *testing.T) {
 	}
 
 	// 5. Customer History
-	reqHist := httptest.NewRequest("GET", "/api/customers/history?q=9876543210", nil)
+	reqHist := httptest.NewRequest("GET", "/api/customers/history?q=9000000000", nil)
 	recHist := httptest.NewRecorder()
 	HandleCustomerHistory(recHist, reqHist)
 	if recHist.Code != http.StatusOK {
@@ -569,7 +569,7 @@ func TestCategoriesAndCustomerCRM(t *testing.T) {
 	}
 
 	// 9. Test Customer Delete via HandleCustomerByID
-	reqDelCust := httptest.NewRequest("DELETE", "/api/customers/9876543210", nil)
+	reqDelCust := httptest.NewRequest("DELETE", "/api/customers/9000000000", nil)
 	recDelCust := httptest.NewRecorder()
 	HandleCustomerByID(recDelCust, reqDelCust)
 	if recDelCust.Code != http.StatusOK {
@@ -625,7 +625,7 @@ func TestCustomerLedgerAndPayments(t *testing.T) {
 	_ = db.SaveProduct(p)
 
 	phone := "9842112233"
-	custName := "Vanur Farmer Producer Co"
+	custName := "Sample Farmer Producer Co"
 
 	// 1. Create a credit sale bill for 21,000 (Paid = 0)
 	bill1 := db.Bill{

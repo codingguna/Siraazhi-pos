@@ -2,7 +2,7 @@
    Package handlers — Windows Auto-Startup Controller & Registry Sync
 
    WHAT IT IS:
-     Enables and manages automatic startup of Siraazhi Pro POS when Windows
+     Enables and manages automatic startup of Farm2Bill when Windows
      boots or logs in, configurable directly from the POS Settings page.
 
    HOW IT WORKS:
@@ -24,7 +24,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
-	"siraazhi-pos/db"
+	"farm2bill/db"
 	"strings"
 )
 
@@ -45,7 +45,7 @@ type AutoStartRequest struct {
 }
 
 // resolveExecutablePath determines the canonical executable path.
-// Prioritizes C:\Program Files\SiraazhiPOS\siraazhi-pos.exe if installed.
+// Prioritizes C:\Program Files\Farm2Bill\Farm2Bill.exe if installed.
 func resolveExecutablePath() (string, bool) {
 	programFiles := os.Getenv("ProgramFiles")
 	if programFiles == "" {
@@ -73,7 +73,7 @@ func resolveDatabasePath() string {
 		}
 	}
 	if appData != "" {
-		dbPath := filepath.Join(appData, "SiraazhiPOS", "data", "pos.db")
+		dbPath := filepath.Join(appData, "Farm2Bill", "data", "pos.db")
 		if fi, err := os.Stat(dbPath); err == nil && fi.Size() > 0 {
 			return dbPath
 		}
@@ -81,7 +81,7 @@ func resolveDatabasePath() string {
 
 	programData := os.Getenv("ProgramData")
 	if programData != "" {
-		for _, folder := range []string{"Farm2Bill", "SiraazhiPOS"} {
+		for _, folder := range []string{"Farm2Bill", "Farm2Bill"} {
 			pDataDb := filepath.Join(programData, folder, "data", "pos.db")
 			if fi, err := os.Stat(pDataDb); err == nil && fi.Size() > 0 {
 				return pDataDb
@@ -92,7 +92,7 @@ func resolveDatabasePath() string {
 	return ""
 }
 
-// QueryAutoStart checks if SiraazhiPOS is registered in HKCU Run key.
+// QueryAutoStart checks if Farm2Bill is registered in HKCU Run key.
 func QueryAutoStart() (bool, string, string) {
 	if runtime.GOOS != "windows" {
 		return false, "window", ""

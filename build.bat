@@ -56,8 +56,8 @@ echo [+] Using Inno Setup Compiler: "%ISCC_EXE%"
 
 REM [3] Ensure output directory exists
 if not exist "output" mkdir "output"
-if exist "SiraazhiPOS_Setup.exe" del /f /q "SiraazhiPOS_Setup.exe" >nul 2>&1
-if exist "output\SiraazhiPOS_Setup_v1.0.0.exe" del /f /q "output\SiraazhiPOS_Setup_v1.0.0.exe" >nul 2>&1
+if exist "Farm2Bill_Setup.exe" del /f /q "Farm2Bill_Setup.exe" >nul 2>&1
+if exist "output\Farm2Bill_Setup_v1.0.0.exe" del /f /q "output\Farm2Bill_Setup_v1.0.0.exe" >nul 2>&1
 
 REM [4] Compile Inno Setup Script
 echo.

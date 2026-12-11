@@ -1,6 +1,6 @@
 ================================================================================
-  SIRAAZHI PRO POS — COUNTER BILLING KEYBOARD SHORTCUTS
-  Vanur Farmer Producer Company Limited
+  FARM2BILL — COUNTER BILLING KEYBOARD SHORTCUTS
+  Farmer Producer Company
 ================================================================================
 
   KEY        ACTION                                DESCRIPTION
@@ -24,5 +24,5 @@
   [Ctrl+P]   Print Selected Layout                 Opens browser printer dialog
 
 ================================================================================
-  Store Helpline: +91 94432 10987 | Vanur FPC Ltd
+  Store Helpline: +91 94432 10987 | FPO FPC Ltd
 ================================================================================

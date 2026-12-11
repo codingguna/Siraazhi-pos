@@ -1,8 +1,8 @@
-# Siraazhi Pro POS — Vanur Farmer Producer Company Limited
+# Farm2Bill — Farmer Producer Company
 
 ## Universal Billing, Multi-Printer, Inventory & GST Suite
 
-Standalone,single-executable point-of-sale software engineered for **Vanur Farmer Producer Company Ltd (VFPC)**. Works 100% offline on Windows with embedded SQLite and zero external runtime dependencies.
+Standalone,single-executable point-of-sale software engineered for **Farmer Producer Company (FPO)**. Works 100% offline on Windows with embedded SQLite and zero external runtime dependencies.
 
 📖 **Official Documentation & Operations Guide:**
 - 📘 [**Complete User Manual (Markdown)**](docs/USER_MANUAL.md) — Step-by-step instructions with 12 high-resolution screenshots.
@@ -12,7 +12,7 @@ Standalone,single-executable point-of-sale software engineered for **Vanur Farme
 
 ## 🌟 Key Architecture & Highlights
 
-- **Single Portable Executable (`siraazhi-pos.exe`, ~11 MB):**
+- **Single Portable Executable (`Farm2Bill.exe`, ~11 MB):**
   - Zero prerequisites: No Node.js, no Python, no database setup, no installer wizard required.
   - Double-click to run on any standard Windows 10/11 PC.
 - **Master System vs Client Staff Terminal Mode:**
@@ -38,25 +38,25 @@ Standalone,single-executable point-of-sale software engineered for **Vanur Farme
 
 ### Method 1: Interactive Desktop (Double-Click)
 
-Simply double-click `siraazhi-pos.exe`.
+Simply double-click `Farm2Bill.exe`.
 It starts the server on port `8080` and automatically opens your web browser to the POS counter screen.
 
 ### Method 2: Silent Background Service (No Black Console Window)
 
 Double-click `start_silent.vbs`.
-It launches `siraazhi-pos.exe` in the background with zero visible windows, running continuously on `http://localhost:8080` and `http://<your-ip>:8080`.
+It launches `Farm2Bill.exe` in the background with zero visible windows, running continuously on `http://localhost:8080` and `http://<your-ip>:8080`.
 
 ### Method 3: Command-Line Flags
 
 ```powershell
 # Run on default port 8080 and auto-open browser
-./siraazhi-pos.exe
+./Farm2Bill.exe
 
 # Run on custom port (e.g. 5050)
-./siraazhi-pos.exe -port 5050
+./Farm2Bill.exe -port 5050
 
 # Run in background (headless) without opening browser
-./siraazhi-pos.exe -headless
+./Farm2Bill.exe -headless
 ```
 
 ---
@@ -66,7 +66,7 @@ It launches `siraazhi-pos.exe` in the background with zero visible windows, runn
 1. Ensure the smartphone or tablet is connected to the same Wi-Fi router as the main PC.
 2. In the POS screen, click **"📱 Mobile / LAN Access"** in the top header.
 3. Scan the displayed QR Code with any phone camera, or type `http://<main-pc-ip>:8080` into the mobile browser.
-4. **Install as App:** In the mobile browser menu, tap **"Add to Home Screen"** to install Siraazhi POS as a full-screen, native-feeling mobile app.
+4. **Install as App:** In the mobile browser menu, tap **"Add to Home Screen"** to install Farm2Bill as a full-screen, native-feeling mobile app.
 
 ---
 
@@ -87,7 +87,7 @@ It launches `siraazhi-pos.exe` in the background with zero visible windows, runn
 go mod tidy
 
 # Compile standalone executable with symbols stripped
-go build -v -ldflags "-s -w" -o siraazhi-pos.exe .
+go build -v -ldflags "-s -w" -o Farm2Bill.exe .
 ```
 
 *Data is stored safely in `data/pos.db` with WAL mode enabled. Keep weekly backups by downloading the JSON file from the Settings tab.*

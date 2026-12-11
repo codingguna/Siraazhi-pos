@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Siraazhi Pro POS — Main Application Controller
+   Farm2Bill — Main Application Controller
    
    WHAT IT IS:
      The primary Single Page Application (SPA) controller running inside the browser.
@@ -124,7 +124,7 @@ let CART = BILL_TABS[0].cart;
  */
 async function api(method, endpoint, body) {
   const headers = { 'Content-Type': 'application/json' };
-  const adminToken = localStorage.getItem('siraazhi_admin_token');
+  const adminToken = localStorage.getItem('farm2bill_admin_token');
   if (adminToken) {
     headers['X-Admin-Token'] = adminToken;
   }
@@ -189,15 +189,15 @@ async function initApp() {
   let activePage = 'dash';
   if (isSessionReload) {
     try {
-      activePage = sessionStorage.getItem('siraazhi_session_tab') || (window.location.hash || '').replace(/^#/, '').trim() || 'dash';
+      activePage = sessionStorage.getItem('farm2bill_session_tab') || (window.location.hash || '').replace(/^#/, '').trim() || 'dash';
     } catch (_) {
       activePage = (window.location.hash || '').replace(/^#/, '').trim() || 'dash';
     }
   } else {
     // Fresh launch / new session: clear temporary storage and URL hash
     try {
-      sessionStorage.removeItem('siraazhi_session_tab');
-      localStorage.removeItem('siraazhi_active_tab');
+      sessionStorage.removeItem('farm2bill_session_tab');
+      localStorage.removeItem('farm2bill_active_tab');
       if (window.location.hash) {
         history.replaceState(null, '', window.location.pathname + window.location.search);
       }
@@ -280,7 +280,7 @@ function determineRoleMode() {
                       window.location.hostname === '127.0.0.1' || 
                       window.location.protocol === 'file:';
   
-  const savedToken = localStorage.getItem('siraazhi_admin_token');
+  const savedToken = localStorage.getItem('farm2bill_admin_token');
 
   // Master mode if running locally on host PC or valid unlock token verified by server
   if (isLocalHost || (savedToken && SETTINGS && SETTINGS.masterPin && savedToken === SETTINGS.masterPin)) {
@@ -288,7 +288,7 @@ function determineRoleMode() {
   } else {
     // If token was present but server didn't authenticate it, clean up stale token
     if (savedToken && (!SETTINGS || !SETTINGS.masterPin)) {
-      localStorage.removeItem('siraazhi_admin_token');
+      localStorage.removeItem('farm2bill_admin_token');
     }
     enableClientStaffMode();
   }
@@ -380,7 +380,7 @@ async function promptMasterPin() {
   try {
     const res = await api('POST', '/api/auth/verify', { pin: entered });
     if (res && res.ok) {
-      localStorage.setItem('siraazhi_admin_token', entered);
+      localStorage.setItem('farm2bill_admin_token', entered);
       alert('✅ Master Access Granted.');
       location.reload();
     }
@@ -427,7 +427,7 @@ function switchTab(tabId) {
     }
   }
   try {
-    sessionStorage.setItem('siraazhi_session_tab', cleanTab);
+    sessionStorage.setItem('farm2bill_session_tab', cleanTab);
   } catch (_) {}
 
   // Trigger data refreshes on tab activation
@@ -1390,7 +1390,7 @@ function setupKeyboardShortcuts() {
       e.preventDefault();
       const currentTab = (window.location.hash || '').replace(/^#/, '').trim() || 'dash';
       try {
-        sessionStorage.setItem('siraazhi_session_tab', currentTab);
+        sessionStorage.setItem('farm2bill_session_tab', currentTab);
       } catch (_) {}
       window.location.reload();
       return;
@@ -1427,7 +1427,7 @@ function setupKeyboardShortcuts() {
     const currentTab = (window.location.hash || '').replace(/^#/, '').trim();
     if (currentTab) {
       try {
-        sessionStorage.setItem('siraazhi_session_tab', currentTab);
+        sessionStorage.setItem('farm2bill_session_tab', currentTab);
       } catch (_) {}
     }
   });
@@ -3049,7 +3049,7 @@ async function submitProductionBatch() {
   try {
     await api('POST', '/api/inventory/production', {
       date: $('prodBatchDate').value || new Date().toISOString().slice(0, 10),
-      note: $('prodBatchNote').value || 'Marachekku Woodpress Crushing Batch',
+      note: $('prodBatchNote').value || 'Processing Woodpress Crushing Batch',
       items
     });
     alert('✅ Finished oil stock credited successfully.');
@@ -4426,7 +4426,7 @@ async function saveSettingsForm() {
   try {
     SETTINGS = await api('PUT', '/api/settings', payload);
     if (IS_MASTER_MODE && SETTINGS.masterPin) {
-      localStorage.setItem('siraazhi_admin_token', SETTINGS.masterPin);
+      localStorage.setItem('farm2bill_admin_token', SETTINGS.masterPin);
     }
     applySettingsToUI();
     recalcCart();
@@ -4792,7 +4792,7 @@ async function checkMasterPrintQueue() {
       badge.style.display = count > 0 ? 'inline-block' : 'none';
     }
 
-    const autoPrint = localStorage.getItem('siraazhi_autoprint') !== 'false';
+    const autoPrint = localStorage.getItem('farm2bill_autoprint') !== 'false';
     if (autoPrint && res.jobs && res.jobs.length > 0) {
       for (const job of res.jobs) {
         if (job.status === 'pending' && job.bill) {
@@ -4826,7 +4826,7 @@ async function showPrintQueueModal() {
   $('printQueueModal').classList.add('active');
   const autoPrintToggle = $('autoPrintToggle');
   if (autoPrintToggle) {
-    autoPrintToggle.checked = localStorage.getItem('siraazhi_autoprint') !== 'false';
+    autoPrintToggle.checked = localStorage.getItem('farm2bill_autoprint') !== 'false';
   }
   loadPrintQueueModalData();
 }
@@ -4836,7 +4836,7 @@ function closePrintQueueModal() {
 }
 
 function toggleAutoPrintRemote(checked) {
-  localStorage.setItem('siraazhi_autoprint', checked ? 'true' : 'false');
+  localStorage.setItem('farm2bill_autoprint', checked ? 'true' : 'false');
   showToast(checked ? '⚡ Auto-print enabled for incoming mobile bills' : '⏸ Auto-print paused. Bills will wait in queue.');
 }
 
@@ -4962,7 +4962,7 @@ async function restoreDbBackupFile(input) {
     const formData = new FormData();
     formData.append('file', file);
     const headers = {};
-    const adminToken = localStorage.getItem('siraazhi_admin_token');
+    const adminToken = localStorage.getItem('farm2bill_admin_token');
     if (adminToken) headers['X-Admin-Token'] = adminToken;
     const resp = await fetch('/api/restore-db', {
       method: 'POST',

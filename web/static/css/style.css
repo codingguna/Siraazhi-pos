@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Siraazhi Pro POS — Executive Agricultural & Retail Design System
+   Farm2Bill — Executive Agricultural & Retail Design System
    ========================================================================== */
 
 :root {
@@ -2144,14 +2144,14 @@ body.client-staff-mode .status-indicator {
 }
 
 /* ==========================================================================
-   Siraazhi Signature Theme Polish & UI Upgrades (Phase 1)
+   Farm2Bill Signature Theme Polish & UI Upgrades (Phase 1)
    ========================================================================== */
 :root {
-  --siraazhi-green: #14532d;
-  --siraazhi-green-light: #15803d;
-  --siraazhi-amber: #d97706;
-  --siraazhi-amber-soft: #fef3c7;
-  --siraazhi-surface: #fafaf9;
+  --farm2bill-green: #14532d;
+  --farm2bill-green-light: #15803d;
+  --farm2bill-amber: #d97706;
+  --farm2bill-amber-soft: #fef3c7;
+  --farm2bill-surface: #fafaf9;
 }
 
 body {
@@ -2160,7 +2160,7 @@ body {
 
 .app-header {
   background: linear-gradient(135deg, #0f3d21 0%, #14532d 60%, #166534 100%);
-  border-bottom: 2px solid var(--siraazhi-amber);
+  border-bottom: 2px solid var(--farm2bill-amber);
 }
 
 .brand-logo {
@@ -2185,7 +2185,7 @@ body {
 }
 
 .nav-tabs button.active {
-  background: var(--siraazhi-green);
+  background: var(--farm2bill-green);
   color: #fff;
   box-shadow: 0 2px 6px rgba(20, 83, 45, 0.25);
 }
@@ -2240,9 +2240,9 @@ body {
 }
 
 .filter-pill.active {
-  background: var(--siraazhi-green);
+  background: var(--farm2bill-green);
   color: #fff;
-  border-color: var(--siraazhi-green);
+  border-color: var(--farm2bill-green);
 }
 
 /* Compact Action Dropdown in Sales Table */
@@ -2285,7 +2285,7 @@ body {
 
 .action-dropdown-menu button:hover {
   background: #f1f5f9;
-  color: var(--siraazhi-green);
+  color: var(--farm2bill-green);
 }
 
 /* Bills Summary Footer */

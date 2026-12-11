@@ -2,7 +2,7 @@
    Package printer — Master Hardware Print Dispatcher & Multi-Printer Coordinator
    
    WHAT IT IS:
-     Central coordinator for all physical printers attached to Siraazhi POS:
+     Central coordinator for all physical printers attached to Farm2Bill:
      - Dispatches thermal receipts to primary counter printer (USB/Spooler or LAN TCP).
      - Dispatches duplicate slips to secondary dispatch/kitchen/packaging printers.
      - Supports unattended zero-dialog mobile order billing.
@@ -16,7 +16,7 @@ import (
 	"log"
 	"strings"
 
-	"siraazhi-pos/db"
+	"farm2bill/db"
 )
 
 // PrintResult encapsulates status of a hardware print attempt

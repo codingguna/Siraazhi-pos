@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Package printer — ESC/POS Thermal Receipt Generator for Siraazhi Pro POS
+   Package printer — ESC/POS Thermal Receipt Generator for Farm2Bill
 
    WHAT IT IS:
      High-performance, pure Go ESC/POS command and layout engine.
@@ -24,7 +24,7 @@ import (
 	"strings"
 	"time"
 
-	"siraazhi-pos/db"
+	"farm2bill/db"
 )
 
 // ESC/POS Command Constants
@@ -849,7 +849,7 @@ func BuildTestDocumentText(printerName, paperSize, orientation, colorMode string
 	sb.WriteString("+" + strings.Repeat("-", width-2) + "+\n\n")
 
 	sb.WriteString(formatBoxCenter("Hardware Test Slip Dispatched Successfully!", width) + "\n")
-	sb.WriteString(formatBoxCenter("Siraazhi Pro POS • Enterprise Retail & Invoicing Suite", width) + "\n")
+	sb.WriteString(formatBoxCenter("Farm2Bill • Enterprise Retail & Invoicing Suite", width) + "\n")
 	sb.WriteString("+" + strings.Repeat("-", width-2) + "+\n")
 
 	return sb.String()

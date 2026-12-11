@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Siraazhi Pro POS — Service Worker (PWA Offline Cache)
+   Farm2Bill — Service Worker (PWA Offline Cache)
    WHAT IT IS:
      A background worker script running inside the browser on client devices.
    HOW IT WORKS:
@@ -13,7 +13,7 @@
      3. fetch: Network-First for navigation & UI assets, falling back to cache if offline.
    ========================================================================== */
 
-const CACHE_NAME = 'siraazhi-pos-v17';
+const CACHE_NAME = 'farm2bill-v17';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

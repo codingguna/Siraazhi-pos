@@ -6,7 +6,7 @@ package printer
 import (
 	"fmt"
 
-	"siraazhi-pos/db"
+	"farm2bill/db"
 )
 
 // GetInstalledPrinters fallback for non-Windows platforms

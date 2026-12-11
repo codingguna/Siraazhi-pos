@@ -43,8 +43,8 @@ import (
 	"time"
 	"unsafe"
 
-	"siraazhi-pos/db"
-	"siraazhi-pos/web"
+	"farm2bill/db"
+	"farm2bill/web"
 
 	qrcode "github.com/skip2/go-qrcode"
 )
@@ -633,7 +633,7 @@ func PrintDocumentWin32(printerName, docName, content, paperSize, orientation, c
 			strings.Contains(line, "RETAIL CASH BILL") ||
 			strings.Contains(line, "TOTAL INVOICE VALUE") ||
 			strings.Contains(line, "GRAND TOTAL") ||
-			strings.Contains(line, "VANUR FARMER") ||
+			strings.Contains(line, "FARMER PRODUCER") ||
 			strings.Contains(line, "BILLED TO") ||
 			strings.Contains(line, "INVOICE DETAILS") ||
 			strings.Contains(line, "Description of Goods") ||

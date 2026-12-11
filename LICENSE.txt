@@ -1,9 +1,9 @@
 ================================================================================
-  SIRAAZHI PRO POS — COMMERCIAL SOFTWARE LICENSE
-  Copyright (c) 2026 Vanur Farmer Producer Company Limited. All rights reserved.
+  FARM2BILL — COMMERCIAL SOFTWARE LICENSE
+  Copyright (c) 2026 Farmer Producer Company. All rights reserved.
 ================================================================================
 
-Permission is hereby granted to Vanur Farmer Producer Company Limited and its
+Permission is hereby granted to Farmer Producer Company and its
 authorized retail branches, franchises, and mobile counter operators to use,
 run, and deploy this software for commercial point-of-sale billing, inventory
 management, and financial reporting.

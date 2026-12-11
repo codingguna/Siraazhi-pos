@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Package db — Data Models & Schemas for Siraazhi Pro POS
+   Package db — Data Models & Schemas for Farm2Bill
 
    WHAT IT IS:
      This file defines the domain models and JSON transfer structures for:

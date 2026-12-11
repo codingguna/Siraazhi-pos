@@ -1,18 +1,18 @@
 ================================================================================
-  SIRAAZHI PRO POS — ENTERPRISE BILLING & INVENTORY SUITE
-  Vanur Farmer Producer Company Limited
+  FARM2BILL — ENTERPRISE BILLING & INVENTORY SUITE
+  Farmer Producer Company
 ================================================================================
 
 Software Version : 1.0.0 (Release Edition)
-Company          : Vanur Farmer Producer Company Limited
-Brand            : Siraazhi (சீராழி)
+Company          : Farmer Producer Company
+Brand            : Farm2Bill ()
 Platform         : Microsoft Windows 10 / 11 (64-bit)
 Database Engine  : Embedded SQLite (WAL Mode, Zero External Dependencies)
 Default Port     : 8080 (http://localhost:8080)
 
 INSTALLATION DIRECTORY STRUCTURE:
-  C:\Program Files\SiraazhiPOS\
-  ├── siraazhi-pos.exe        (Main Application Executable)
+  C:\Program Files\Farm2Bill\
+  ├── Farm2Bill.exe        (Main Application Executable)
   ├── uninstall.exe           (Dedicated Windows GUI Uninstaller)
   ├── uninstall.bat           (Console fallback uninstaller)
   ├── README.txt              (Software overview)
@@ -34,11 +34,11 @@ INSTALLATION DIRECTORY STRUCTURE:
       └── a5-slip.html        (Half-page customer slip)
 
 DATA STORAGE:
-  C:\ProgramData\SiraazhiPOS\data\pos.db
+  C:\ProgramData\Farm2Bill\data\pos.db
   (Your database is stored independently so updates and uninstalls never lose sales data)
 
 HELPLINE & SUPPORT:
-  Email  : support@siraazhi.com
+  Email  : support@farm2bill.com
   Phone  : +91 94432 10987
-  Office : Vanur, Villupuram District, Tamil Nadu - 605109
+  Office : District, State District, Tamil Nadu - 605109
 ================================================================================

@@ -5,16 +5,16 @@ import (
 	"testing"
 	"time"
 
-	"siraazhi-pos/db"
+	"farm2bill/db"
 )
 
 func TestBuildReceiptESC(t *testing.T) {
 	settings := &db.Settings{
-		CompanyName:   "Siraazhi Organic Oil Mills",
-		BrandEn:       "Siraazhi Pro",
-		BrandTa:       "சீராழி",
+		CompanyName:   "Farm2Bill Organic Oil Mills",
+		BrandEn:       "Farm2Bill Pro",
+		BrandTa:       "",
 		Address:       "123 Mill Road, Kangayam",
-		Phone:         "+91 9876543210",
+		Phone:         "+91 9000000000",
 		Gstin:         "33AAAAA0000A1Z5",
 		Fssai:         "12423000000000",
 		FooterNoteEn:  "Thank you! Visit again.",
@@ -23,7 +23,7 @@ func TestBuildReceiptESC(t *testing.T) {
 
 	bill := &db.Bill{
 		ID:     "test-bill-1",
-		BillNo: "VFPC-2026-0001",
+		BillNo: "FPO-2026-0001",
 		Date:   "2026-10-21",
 		Customer: db.Customer{
 			Name:  "Karthik Traders",
@@ -71,10 +71,10 @@ func TestBuildReceiptESC(t *testing.T) {
 	}
 
 	content80 := string(data80)
-	if !strings.Contains(content80, "Siraazhi Organic Oil Mills") {
+	if !strings.Contains(content80, "Farm2Bill Organic Oil Mills") {
 		t.Errorf("Receipt does not contain company name")
 	}
-	if !strings.Contains(content80, "VFPC-2026-0001") {
+	if !strings.Contains(content80, "FPO-2026-0001") {
 		t.Errorf("Receipt does not contain bill number")
 	}
 	if !strings.Contains(content80, "Cold Pressed Coconut") {
@@ -93,8 +93,8 @@ func TestBuildReceiptESC(t *testing.T) {
 
 func TestBuildTestSlipESC(t *testing.T) {
 	settings := &db.Settings{
-		CompanyName: "Siraazhi POS",
-		BrandEn:     "Siraazhi Pro",
+		CompanyName: "Farm2Bill",
+		BrandEn:     "Farm2Bill Pro",
 	}
 
 	slip := BuildTestReceipt("POS-80 (Spooler)", "80mm", settings)
@@ -120,8 +120,8 @@ func TestGetInstalledPrinters(t *testing.T) {
 
 func TestBuildDocumentText(t *testing.T) {
 	settings := &db.Settings{
-		CompanyName: "Vanur FPC Ltd",
-		BrandEn:     "Siraazhi",
+		CompanyName: "FPO FPC Ltd",
+		BrandEn:     "Farm2Bill",
 	}
 
 	bill := &db.Bill{

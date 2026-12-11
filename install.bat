@@ -1,16 +1,16 @@
 @echo off
 :: ============================================================================
-:: Siraazhi Pro POS — Official Windows Installation Script
+:: Farm2Bill — Official Windows Installation Script
 :: WHAT IT DOES:
 ::   1. Requests Administrator privileges.
-::   2. Installs executable to C:\Program Files\SiraazhiPOS\
-::   3. Sets database directory to C:\ProgramData\SiraazhiPOS\data\
+::   2. Installs executable to C:\Program Files\Farm2Bill\
+::   3. Sets database directory to C:\ProgramData\Farm2Bill\data\
 ::   4. Creates Desktop & Start Menu shortcuts.
 ::   5. Registers silent auto-start with Windows boot.
 ::   6. Registers in Windows Settings / Control Panel (Add or Remove Programs).
 :: ============================================================================
 
-title Installing Siraazhi Pro POS...
+title Installing Farm2Bill...
 cd /d "%~dp0"
 
 :: Check for Administrator Rights
@@ -27,18 +27,18 @@ if %errorlevel% neq 0 (
 
 echo.
 echo ================================================================
-echo   Installing Siraazhi Pro POS to C:\Program Files\SiraazhiPOS
+echo   Installing Farm2Bill to C:\Program Files\Farm2Bill
 echo ================================================================
 echo.
 
-set "INSTALL_DIR=%ProgramFiles%\SiraazhiPOS"
-set "DATA_DIR=%ProgramData%\SiraazhiPOS\data"
-set "BACKUP_DIR=%ProgramData%\SiraazhiPOS\backups"
+set "INSTALL_DIR=%ProgramFiles%\Farm2Bill"
+set "DATA_DIR=%ProgramData%\Farm2Bill\data"
+set "BACKUP_DIR=%ProgramData%\Farm2Bill\backups"
 
 if not exist "%BACKUP_DIR%" mkdir "%BACKUP_DIR%" >nul 2>&1
 
 :: Check if already installed
-if exist "%INSTALL_DIR%\siraazhi-pos.exe" (
+if exist "%INSTALL_DIR%\Farm2Bill.exe" (
     echo ================================================================
     echo  EXISTING INSTALLATION DETECTED IN:
     echo  %INSTALL_DIR%
@@ -79,8 +79,8 @@ if exist "%DATA_DIR%\pos.db" (
 
 :: 2. Copy Executable & Assets
 echo [2/6] Copying Software Files...
-taskkill /f /im siraazhi-pos.exe >nul 2>&1
-copy /y "siraazhi-pos.exe" "%INSTALL_DIR%\siraazhi-pos.exe" >nul
+taskkill /f /im Farm2Bill.exe >nul 2>&1
+copy /y "Farm2Bill.exe" "%INSTALL_DIR%\Farm2Bill.exe" >nul
 copy /y "app.ico" "%INSTALL_DIR%\app.ico" >nul 2>&1
 copy /y "start_silent.vbs" "%INSTALL_DIR%\start_silent.vbs" >nul
 copy /y "README.md" "%INSTALL_DIR%\README.md" >nul
@@ -97,32 +97,32 @@ echo [3/6] Creating Desktop & Start Menu Shortcuts...
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$ws = New-Object -ComObject WScript.Shell; " ^
   "$desk = [Environment]::GetFolderPath('Desktop'); " ^
-  "$s1 = $ws.CreateShortcut(\"$desk\Siraazhi Pro POS.lnk\"); " ^
-  "$s1.TargetPath = '%INSTALL_DIR%\siraazhi-pos.exe'; " ^
+  "$s1 = $ws.CreateShortcut(\"$desk\Farm2Bill.lnk\"); " ^
+  "$s1.TargetPath = '%INSTALL_DIR%\Farm2Bill.exe'; " ^
   "$s1.Arguments = '-port 8080 -db \"\"%DATA_DIR%\pos.db\"\"'; " ^
   "$s1.WorkingDirectory = '%INSTALL_DIR%'; " ^
-  "$s1.IconLocation = '%INSTALL_DIR%\siraazhi-pos.exe,0'; " ^
-  "$s1.Description = 'Siraazhi Pro POS — Billing & Inventory Suite'; " ^
+  "$s1.IconLocation = '%INSTALL_DIR%\Farm2Bill.exe,0'; " ^
+  "$s1.Description = 'Farm2Bill — Billing & Inventory Suite'; " ^
   "$s1.Save(); " ^
   "$startMenu = [Environment]::GetFolderPath('CommonStartMenu'); " ^
-  "$s2 = $ws.CreateShortcut(\"$startMenu\Programs\Siraazhi Pro POS.lnk\"); " ^
-  "$s2.TargetPath = '%INSTALL_DIR%\siraazhi-pos.exe'; " ^
+  "$s2 = $ws.CreateShortcut(\"$startMenu\Programs\Farm2Bill.lnk\"); " ^
+  "$s2.TargetPath = '%INSTALL_DIR%\Farm2Bill.exe'; " ^
   "$s2.Arguments = '-port 8080 -db \"\"%DATA_DIR%\pos.db\"\"'; " ^
   "$s2.WorkingDirectory = '%INSTALL_DIR%'; " ^
-  "$s2.IconLocation = '%INSTALL_DIR%\siraazhi-pos.exe,0'; " ^
+  "$s2.IconLocation = '%INSTALL_DIR%\Farm2Bill.exe,0'; " ^
   "$s2.Save();"
 
 :: 4. Register Auto-Start with Windows Boot (Runs Silently in Background)
 echo [4/6] Configuring Background Auto-Start on Windows Boot...
-reg delete "HKLM\Software\Microsoft\Windows\CurrentVersion\Run" /v "SiraazhiPOS" /f >nul 2>&1
-reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v "SiraazhiPOS" /t REG_SZ /d "\"%INSTALL_DIR%\siraazhi-pos.exe\" -headless -port 8080 -db \"%DATA_DIR%\pos.db\"" /f >nul
+reg delete "HKLM\Software\Microsoft\Windows\CurrentVersion\Run" /v "Farm2Bill" /f >nul 2>&1
+reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v "Farm2Bill" /t REG_SZ /d "\"%INSTALL_DIR%\Farm2Bill.exe\" -headless -port 8080 -db \"%DATA_DIR%\pos.db\"" /f >nul
 
 :: 5. Register in Windows "Installed Apps" / Control Panel Add-Remove Programs
 echo [5/6] Registering in Windows Add/Remove Programs...
-set "REG_UNINSTALL=HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\SiraazhiPOS"
-reg add "%REG_UNINSTALL%" /v "DisplayName" /t REG_SZ /d "Siraazhi Pro POS (Vanur FPC Ltd)" /f >nul
+set "REG_UNINSTALL=HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\Farm2Bill"
+reg add "%REG_UNINSTALL%" /v "DisplayName" /t REG_SZ /d "Farm2Bill (FPO FPC Ltd)" /f >nul
 reg add "%REG_UNINSTALL%" /v "DisplayVersion" /t REG_SZ /d "1.0.0" /f >nul
-reg add "%REG_UNINSTALL%" /v "Publisher" /t REG_SZ /d "Vanur Farmer Producer Company Limited" /f >nul
+reg add "%REG_UNINSTALL%" /v "Publisher" /t REG_SZ /d "Farmer Producer Company" /f >nul
 reg add "%REG_UNINSTALL%" /v "InstallLocation" /t REG_SZ /d "%INSTALL_DIR%" /f >nul
 reg add "%REG_UNINSTALL%" /v "UninstallString" /t REG_SZ /d "\"%INSTALL_DIR%\uninstall.bat\"" /f >nul
 
@@ -133,10 +133,10 @@ copy /y "uninstall.bat" "%INSTALL_DIR%\uninstall.bat" >nul 2>&1
 echo [6/6] Installation Complete!
 echo.
 echo ================================================================
-echo   SUCCESS! Siraazhi Pro POS is installed as Windows Software.
+echo   SUCCESS! Farm2Bill is installed as Windows Software.
 echo   - Installed in: %INSTALL_DIR%
 echo   - Database in:  %DATA_DIR%
-echo   - Desktop icon: "Siraazhi Pro POS"
+echo   - Desktop icon: "Farm2Bill"
 echo   - Auto-starts:  Silently in the background on port 8080
 echo ================================================================
 echo.

@@ -5,7 +5,7 @@
      This module manages the core point-of-sale invoice operations:
      - Mathematical computation of line item totals, prorated discounts, and tax splits.
      - Dual-mode billing (GST Tax Invoices vs Retail Cash Bills).
-     - Automated generation of sequential invoice numbers (e.g. VFPC/2026-27/0001).
+     - Automated generation of sequential invoice numbers (e.g. FPO/2026-27/0001).
      - Atomic database creation of bills and real-time inventory deduction.
      - Reversible cancellation of past invoices with automatic stock recovery.
 
@@ -40,7 +40,7 @@ import (
 	"encoding/json"
 	"math"
 	"net/http"
-	"siraazhi-pos/db"
+	"farm2bill/db"
 	"strings"
 	"time"
 )

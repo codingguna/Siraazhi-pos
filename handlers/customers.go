@@ -21,7 +21,7 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
-	"siraazhi-pos/db"
+	"farm2bill/db"
 	"strconv"
 	"strings"
 )

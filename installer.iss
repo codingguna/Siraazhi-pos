@@ -6,7 +6,7 @@
 #define MyAppName "Farm2Bill"
 #define MyAppVersion "1.1.0"
 #define MyAppPublisher "Farm2Bill"
-#define MyAppURL "https://github.com/codingguna/Siraazhi-pos"
+#define MyAppURL "https://github.com/codingguna/Farm2Bill-pos"
 #define MyAppExeName "Farm2Bill.exe"
 #define MyAppId "{F2B10E4A-8C3D-4B9E-9A12-7D4F6E2B1001}"
 

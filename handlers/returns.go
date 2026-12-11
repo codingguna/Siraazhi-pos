@@ -8,7 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"siraazhi-pos/db"
+	"farm2bill/db"
 	"strings"
 	"time"
 )

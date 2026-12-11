@@ -74,7 +74,7 @@ func readAsset(relPath string) ([]byte, error) {
 	return fs.ReadFile(sub, filepath.ToSlash(relPath))
 }
 
-// ReadStaticAsset returns the raw bytes of an embedded/dev static asset (e.g. "assets/vfpcl-logo.jpg").
+// ReadStaticAsset returns the raw bytes of an embedded/dev static asset (e.g. "assets/fpo-logo.jpg").
 func ReadStaticAsset(relPath string) ([]byte, error) {
 	return readAsset(relPath)
 }

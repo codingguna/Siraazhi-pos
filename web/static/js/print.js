@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Siraazhi Pro POS — Universal Multi-Machine Print Engine
+   Farm2Bill — Universal Multi-Machine Print Engine
    
    WHAT IT IS:
      This module formats and renders invoices for any hardware printer:
@@ -270,7 +270,7 @@ const PrintEngine = {
     return `
       <div class="receipt-58mm">
         <div class="center">
-          <div class="header-title">${s.brandEn || 'Siraazhi'} (${this.cleanBrandTa(s)})</div>
+          <div class="header-title">${s.brandEn || 'Farm2Bill'} (${this.cleanBrandTa(s)})</div>
           <div style="font-size:8px;">${s.companyName || 'Farmer Producer Company'}</div>
           <div style="font-size:8px;">FSSAI: ${s.fssai || '-'}</div>
           ${bill.gstOn && s.gstin ? `<div style="font-size:8px;">GSTIN: ${s.gstin}</div>` : ''}
@@ -1043,7 +1043,7 @@ const PrintEngine = {
     const container = document.getElementById('printContainer');
     if (!container) return;
 
-    const brandEn = (settings && settings.brandEn) || 'Siraazhi';
+    const brandEn = (settings && settings.brandEn) || 'Farm2Bill';
     const brandTa = this.cleanBrandTa(settings);
     const company = (settings && settings.companyName) || 'Farmer Producer Company';
     const address = (settings && settings.address) || '';
@@ -1136,7 +1136,7 @@ const PrintEngine = {
     const container = document.getElementById('printContainer');
     if (!container) return;
 
-    const brandEn = (settings && settings.brandEn) || 'Siraazhi';
+    const brandEn = (settings && settings.brandEn) || 'Farm2Bill';
     const brandTa = this.cleanBrandTa(settings);
     const company = (settings && settings.companyName) || 'FARMER PRODUCER COMPANY';
     const address = (settings && settings.address) || '';

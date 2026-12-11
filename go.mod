@@ -1,4 +1,4 @@
-module siraazhi-pos
+module farm2bill
 
 go 1.27.0
 

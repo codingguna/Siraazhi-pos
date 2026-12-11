@@ -29,7 +29,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"siraazhi-pos/db"
+	"farm2bill/db"
 	"time"
 )
 
@@ -72,7 +72,7 @@ func HandleBackup(w http.ResponseWriter, r *http.Request) {
 		Expenses:   expenses,
 	}
 
-	filename := fmt.Sprintf("siraazhi-pos-backup-%s.json", time.Now().Format("2006-01-02"))
+	filename := fmt.Sprintf("farm2bill-backup-%s.json", time.Now().Format("2006-01-02"))
 	w.Header().Set("Content-Disposition", "attachment; filename="+filename)
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(backup)

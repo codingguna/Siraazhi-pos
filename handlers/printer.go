@@ -16,8 +16,8 @@ import (
 	"fmt"
 	"net/http"
 
-	"siraazhi-pos/db"
-	"siraazhi-pos/printer"
+	"farm2bill/db"
+	"farm2bill/printer"
 )
 
 // HandlePrinters handles GET /api/printers

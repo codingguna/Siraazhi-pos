@@ -1,8 +1,8 @@
 /* ==========================================================================
-   Siraazhi Pro POS — Main Application Entrypoint & Native Windows Window Mode
+   Farm2Bill — Main Application Entrypoint & Native Windows Window Mode
    
    WHAT IT IS:
-     The central controller of the Siraazhi Pro POS executable:
+     The central controller of the Farm2Bill executable:
      - Parses command-line flags (-port, -headless, -db).
      - Initializes the embedded SQLite database engine (zero CGO, zero DLLs).
      - Binds the complete REST API and static embedded web assets.
@@ -42,9 +42,9 @@ import (
 	"syscall"
 	"time"
 
-	"siraazhi-pos/db"
-	"siraazhi-pos/handlers"
-	"siraazhi-pos/web"
+	"farm2bill/db"
+	"farm2bill/handlers"
+	"farm2bill/web"
 )
 
 func isServerRunning(port int) bool {
@@ -309,7 +309,7 @@ func openNativeAppWindow(url string) {
 
 // resolveCanonicalDatabasePath returns the persistent SQLite database path for Farm2Bill.
 // It prioritizes %ProgramData%\Farm2Bill\data\pos.db as the single machine-wide canonical database.
-// If legacy SiraazhiPOS or local databases exist, it automatically migrates them into the canonical path.
+// If legacy Farm2Bill or local databases exist, it automatically migrates them into the canonical path.
 func resolveCanonicalDatabasePath(execDir string) string {
 	programData := os.Getenv("ProgramData")
 	if programData == "" {
@@ -326,12 +326,12 @@ func resolveCanonicalDatabasePath(execDir string) string {
 
 	appData := os.Getenv("APPDATA")
 	candidates := []string{
-		filepath.Join(programData, "SiraazhiPOS", "data", "pos.db"),
+		filepath.Join(programData, "Farm2Bill", "data", "pos.db"),
 	}
 	if appData != "" {
 		candidates = append(candidates,
 			filepath.Join(appData, "Farm2Bill", "data", "pos.db"),
-			filepath.Join(appData, "SiraazhiPOS", "data", "pos.db"),
+			filepath.Join(appData, "Farm2Bill", "data", "pos.db"),
 		)
 	}
 	candidates = append(candidates, filepath.Join(execDir, "data", "pos.db"))

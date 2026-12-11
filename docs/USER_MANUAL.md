@@ -1,12 +1,12 @@
-# Siraazhi Pro POS — Official User Manual & Operations Guide
-**Vanur Farmer Producer Company Limited (VFPC Ltd)**  
+# Farm2Bill — Official User Manual & Operations Guide
+**Farmer Producer Company (FPO Ltd)**  
 *Cold-Pressed Oil Manufacturing & Retail Point of Sale System*
 
 ---
 
-## Welcome to Siraazhi Pro POS
+## Welcome to Farm2Bill
 
-Welcome to the **Siraazhi Pro POS** User Manual! This guide is written in simple, clear English to help cashiers, store assistants, inventory managers, and accountants use every feature of the software with ease and confidence.
+Welcome to the **Farm2Bill** User Manual! This guide is written in simple, clear English to help cashiers, store assistants, inventory managers, and accountants use every feature of the software with ease and confidence.
 
 Whether you are billing cold-pressed groundnut oil at the counter, crushing a fresh batch of sesame seeds in the mill, or preparing your monthly GST tax reports for your Chartered Accountant, this manual will show you exactly what to do step by step.
 
@@ -34,8 +34,8 @@ Whether you are billing cold-pressed groundnut oil at the counter, crushing a fr
 
 ## 1. System Overview & Starting Up
 
-### What is Siraazhi Pro POS?
-Siraazhi Pro POS is an offline, desktop-first point-of-sale software engineered specifically for **Vanur Farmer Producer Company Ltd (VFPC)**.
+### What is Farm2Bill?
+Farm2Bill is an offline, desktop-first point-of-sale software engineered specifically for **Farmer Producer Company (FPO)**.
 - **100% Offline:** Works without an active internet connection. All sales and inventory are stored safely on your counter computer.
 - **Master Computer vs. Mobile Terminals:**
   - **Master Counter Computer:** Located at the cash desk. Has full access to everything: billing, inventory edits, purchases, expenses, and settings.
@@ -43,7 +43,7 @@ Siraazhi Pro POS is an offline, desktop-first point-of-sale software engineered 
 
 ### How to Start the System Every Morning
 1. Turn on your counter PC.
-2. Double-click the **Siraazhi Pro POS** icon on your Desktop.
+2. Double-click the **Farm2Bill** icon on your Desktop.
 3. The software opens automatically in a clean, full-screen window ready for your first customer.
 4. If you close the window by mistake during the day, simply double-click the Desktop icon again—it re-opens in one second without losing any data.
 
@@ -51,7 +51,7 @@ Siraazhi Pro POS is an offline, desktop-first point-of-sale software engineered 
 
 ## Chapter 1: The Executive Dashboard
 
-When you open Siraazhi Pro POS, the first screen you see is the **Executive Dashboard**. It gives the store manager an instant summary of today's business.
+When you open Farm2Bill, the first screen you see is the **Executive Dashboard**. It gives the store manager an instant summary of today's business.
 
 ![Executive Dashboard](screenshots/01_dashboard.png)
 
@@ -109,7 +109,7 @@ Select the payment method:
 
 > [!IMPORTANT]
 > **Manual Cash Drawer & Change Calculator:**  
-> Siraazhi Pro POS is built specifically for stores with a standard manual cash drawer. To make sure cashiers never give the wrong change:
+> Farm2Bill is built specifically for stores with a standard manual cash drawer. To make sure cashiers never give the wrong change:
 > 1. Use the **Quick Cash Buttons** (`Exact`, `+₹100`, `+₹500`, `+₹1000`) or type the exact cash handed over by the customer.
 > 2. The green **Change Return Calculator** instantly displays the exact change in large, bold numbers (e.g., *Change Due: ₹80.00*).
 > 3. Count the change from your manual cash drawer and hand it to the customer.
@@ -127,7 +127,7 @@ Click the big green **Print Bill** button or press **`F10`** on your keyboard:
 
 Imagine you are scanning items for **Customer 1**, but they suddenly remember they need a 5-liter can of Sesame Oil from the shelf and walk away to fetch it. Meanwhile, **Customer 2** is waiting with one bottle of Groundnut Oil ready to pay.
 
-**With Siraazhi Pro POS, you never have to cancel or delete Customer 1's cart!**
+**With Farm2Bill, you never have to cancel or delete Customer 1's cart!**
 
 ### How to Hold and Switch Between Bills:
 1. Look at the top of the cart area. You will see tabs labeled **Bill #1**, **Bill #2**, etc., plus a **+** button.
@@ -212,7 +212,7 @@ The **Production** tab tracks this exact milling lifecycle.
 
 ## Chapter 6: Raw Material Purchases
 
-To manufacture premium cold-pressed oil, Vanur Farmer Producer Company purchases raw groundnut seeds, sesame seeds, copra, and packaging bottles from local farmer members and packaging vendors.
+To manufacture premium cold-pressed oil, Sample Farmer Producer Company purchases raw groundnut seeds, sesame seeds, copra, and packaging bottles from local farmer members and packaging vendors.
 
 The **Purchases** tab records all procurement transactions.
 
@@ -221,7 +221,7 @@ The **Purchases** tab records all procurement transactions.
 ### How to Log a Purchase:
 1. Go to the **Purchases** tab and click **+ Add Purchase**.
 2. Enter the supplier details:
-   - **Supplier / Farmer Name:** e.g., *Ramasamy Farmer Group, Vanur*.
+   - **Supplier / Farmer Name:** e.g., *Ramasamy Farmer Group, FPO*.
    - **Supplier Contact & GSTIN:** Optional contact number and GST number.
    - **Invoice / Receipt Number:** The bill number given by the farmer or supplier.
    - **Item Purchased:** e.g., *Raw Groundnut Pods (Grade A)* or *1-Litre Pet Bottles*.
@@ -261,7 +261,7 @@ The **Bills / Sales History** tab is your permanent transaction register. Every 
 ![Sales History & Invoice Register](screenshots/08_sales_history.png)
 
 ### 1. Searching for Past Invoices
-- Type a customer name, phone number, or bill number (e.g., `VFPC-1042`) into the search bar.
+- Type a customer name, phone number, or bill number (e.g., `FPO-1042`) into the search bar.
 - Use the date pickers to view sales for any specific date range (e.g., yesterday, this week, or last month).
 
 ### 2. Viewing & Reprinting Bills
@@ -279,13 +279,13 @@ To protect the store against unauthorized bill deletions:
 
 > [!IMPORTANT]
 > **Automatic Stock Restoration:**  
-> When a bill is cancelled, Siraazhi Pro POS **immediately returns all items from that bill back into your live stock**. You never have to manually adjust inventory after a cancellation!
+> When a bill is cancelled, Farm2Bill **immediately returns all items from that bill back into your live stock**. You never have to manually adjust inventory after a cancellation!
 
 ---
 
 ## Chapter 9: GST Tax Filing & GSTR-1 Excel Exports
 
-At the end of every month, your Chartered Accountant (CA) or tax consultant needs sales figures to file your official GST returns. Siraazhi Pro POS does all the math for you with one click!
+At the end of every month, your Chartered Accountant (CA) or tax consultant needs sales figures to file your official GST returns. Farm2Bill does all the math for you with one click!
 
 ![GSTR-1 Tax Report](screenshots/09_reports_gstr1.png)
 
@@ -311,13 +311,13 @@ The **Settings** tab lets you customize your company profile and configure your 
 
 ### 1. Store Profile & Legal Information
 Fill in your official business details:
-- **Company Name:** Vanur Farmer Producer Company Limited (VFPC Ltd)
+- **Company Name:** Farmer Producer Company (FPO Ltd)
 - **Tagline / Subheading:** Cold-Pressed Virgin Edible Oils
-- **Address & District:** Vanur, Villupuram District, Tamil Nadu - 604102
+- **Address & District:** District, State District, Tamil Nadu - 604102
 - **Store Contact Numbers:** Phone numbers displayed at the top of every receipt.
 - **GSTIN Number:** Your official 15-character GST identification number.
 - **FSSAI License Number:** Mandatory 14-digit food safety registration number (printed on all food packaging receipts).
-- **Invoice Prefix:** e.g., `VFPC-` (bills will be numbered `VFPC-1001`, `VFPC-1002`, etc.).
+- **Invoice Prefix:** e.g., `FPO-` (bills will be numbered `FPO-1001`, `FPO-1002`, etc.).
 
 ### 2. Multi-Printer Engine Configuration
 Select your default printer format based on your hardware:
@@ -331,7 +331,7 @@ Select your default printer format based on your hardware:
 
 ## Chapter 11: Mobile Staff Wi-Fi Billing & Print Queue
 
-During festival seasons, harvest fairs, or busy weekend hours, one cashier counter may not be enough. With Siraazhi Pro POS, your sales assistants can use their own **Android smartphones, iPhones, or tablets** as mobile billing terminals over the shop's Wi-Fi router!
+During festival seasons, harvest fairs, or busy weekend hours, one cashier counter may not be enough. With Farm2Bill, your sales assistants can use their own **Android smartphones, iPhones, or tablets** as mobile billing terminals over the shop's Wi-Fi router!
 
 ![Mobile Wi-Fi QR Code Modal](screenshots/11_mobile_wifi_modal.png)
 
@@ -361,7 +361,7 @@ What happens when a staff member completes a sale on their phone while standing 
 
 ## Chapter 12: Automatic Safety Backups & Data Protection
 
-Your sales history, customer records, and inventory data are vital assets of your business. Siraazhi Pro POS is designed with military-grade safety systems to ensure you never lose a single transaction.
+Your sales history, customer records, and inventory data are vital assets of your business. Farm2Bill is designed with military-grade safety systems to ensure you never lose a single transaction.
 
 ### 1. Automatic Daily Rolling Snapshots
 Every day when the software is launched, it automatically creates a complete backup snapshot of your database in the `data/backups/` folder:
@@ -372,14 +372,14 @@ If Windows ever crashes or suffers a power surge, your data is completely intact
 ### 2. Manual Backup to USB Pendrive (Recommended Weekly)
 Every Saturday evening, take a 10-second manual backup:
 1. Insert a USB pendrive into your counter computer.
-2. Go to the **Settings** tab in Siraazhi Pro POS.
+2. Go to the **Settings** tab in Farm2Bill.
 3. Click **Download Database Backup (.db)** or **Download JSON Backup**.
 4. Save the file directly onto your USB pendrive and keep it in a safe place.
 
 ### 3. Restoring on a New Computer
 If you ever buy a new computer:
-1. Copy your `siraazhi-pos.exe` file and your `data/pos.db` backup to the new computer.
-2. Double-click `siraazhi-pos.exe`.
+1. Copy your `Farm2Bill.exe` file and your `data/pos.db` backup to the new computer.
+2. Double-click `Farm2Bill.exe`.
 3. All your products, stock levels, past invoices, and settings will appear immediately!
 
 ---
@@ -415,10 +415,10 @@ Keep this quick reference card beside your counter keyboard for high-speed opera
 - Go to the **Settings** tab on the Master PC, locate the **Security & Access PIN** section, enter your new 4-digit PIN, and click **Save Settings**.
 
 ### Q4: Can I use this software when there is a power cut?
-- Yes! If your counter PC is connected to a standard UPS or inverter, or if you run the software on a laptop, Siraazhi Pro POS runs 100% offline without needing internet.
+- Yes! If your counter PC is connected to a standard UPS or inverter, or if you run the software on a laptop, Farm2Bill runs 100% offline without needing internet.
 
 ---
 
-**Vanur Farmer Producer Company Limited (VFPC Ltd)**  
-*Thailapuram Village, Vanur, Villupuram District, Tamil Nadu — 604102*  
-*FSSAI Lic. No: 12423031000494 | Helpline & Support: +91 98765 43210*
+**Farmer Producer Company (FPO Ltd)**  
+*Main Road, District District, Tamil Nadu — 604102*  
+*FSSAI Lic. No: 00000000000000 | Helpline & Support: +91 98765 43210*

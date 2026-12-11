@@ -26,7 +26,7 @@ package handlers
 
 import (
 	"net/http"
-	"siraazhi-pos/db"
+	"farm2bill/db"
 	"strings"
 )
 

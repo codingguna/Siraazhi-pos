@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Siraazhi Pro POS — Official User Manual & Operations Guide</title>
+  <title>Farm2Bill — Official User Manual & Operations Guide</title>
   <style>
     :root {
       --primary: #0f172a;
@@ -330,8 +330,8 @@
 
   <!-- Top Banner Header: Clean White Theme -->
   <header class="top-header">
-    <div class="badge-fpc">Vanur Farmer Producer Company Limited (VFPC Ltd)</div>
-    <h1>Siraazhi Pro POS — Store User Manual</h1>
+    <div class="badge-fpc">Farmer Producer Company (FPO Ltd)</div>
+    <h1>Farm2Bill — Store User Manual</h1>
     <p>Operational Guide for Counter Billing, Batch Crushing, Inventory Tracking, Multi-Printer Output & GSTR-1 Tax Filing</p>
   </header>
 
@@ -365,12 +365,12 @@
       <!-- Section: System Overview -->
       <section id="overview" class="section">
         <h2>1. System Overview & Getting Started</h2>
-        <p><strong>Siraazhi Pro POS</strong> is an offline, standalone retail point-of-sale and oil milling management system built specifically for <strong>Vanur Farmer Producer Company Ltd (VFPC)</strong> in Tamil Nadu. It stores all data locally in an embedded SQLite database (<code>data/pos.db</code>) and works 100% offline without needing internet connectivity.</p>
+        <p><strong>Farm2Bill</strong> is an offline, standalone retail point-of-sale and oil milling management system built specifically for <strong>Farmer Producer Company (FPO)</strong> in Tamil Nadu. It stores all data locally in an embedded SQLite database (<code>data/pos.db</code>) and works 100% offline without needing internet connectivity.</p>
         
         <h3>Starting the System Every Morning:</h3>
         <ol>
           <li>Turn on your main counter computer.</li>
-          <li>Double-click the <strong>Siraazhi Pro POS</strong> shortcut icon on your Windows desktop.</li>
+          <li>Double-click the <strong>Farm2Bill</strong> shortcut icon on your Windows desktop.</li>
           <li>The software launches immediately in a dedicated desktop window on port <code>8080</code> (or your custom port) ready to serve customers.</li>
           <li><em>Accidentally closed the window?</em> Double-click the desktop icon again—it instantly reconnects to the active server without port conflicts or duplicate processes.</li>
         </ol>
@@ -569,7 +569,7 @@
         <div class="screenshot-card">
           <img src="screenshots/10_settings.png" alt="Settings & Printer Profiles">
           <div class="screenshot-caption">
-            <strong>Figure 10.1:</strong> Company profile, legal registration numbers (GSTIN/FSSAI: 12423031000494), bill prefix (VFPC), and printer engine settings.
+            <strong>Figure 10.1:</strong> Company profile, legal registration numbers (GSTIN/FSSAI: 00000000000000), bill prefix (FPO), and printer engine settings.
           </div>
         </div>
 
@@ -613,7 +613,7 @@
       <!-- Chapter 12: Safety Backups -->
       <section id="ch12" class="section">
         <h2>Chapter 12: Automatic Safety Backups & Data Protection</h2>
-        <p>Siraazhi Pro POS automatically creates rolling daily database backups (<code>data/backups/pos_auto_YYYYMMDD.db</code>) every morning and retains the last 14 days of snapshots. To keep an external copy on a USB pendrive:</p>
+        <p>Farm2Bill automatically creates rolling daily database backups (<code>data/backups/pos_auto_YYYYMMDD.db</code>) every morning and retains the last 14 days of snapshots. To keep an external copy on a USB pendrive:</p>
         <ol>
           <li>Plug a USB pendrive into the counter computer.</li>
           <li>Go to the <strong>Settings</strong> tab and click <strong>Download Database Backup (.db)</strong> or <strong>Download JSON Backup</strong>.</li>
@@ -682,7 +682,7 @@
         <p>Ensure that both the computer and the mobile phone are connected to the exact same shop Wi-Fi network (not mobile cellular data). In Windows Defender Firewall, allow port 8080 (or your configured port) for Private Networks.</p>
 
         <h3>3. What if there is a sudden power cut?</h3>
-        <p>Siraazhi Pro POS uses SQLite WAL (Write-Ahead Logging) storage. Even if power cuts abruptly, the database cannot be corrupted and all completed bills are 100% saved.</p>
+        <p>Farm2Bill uses SQLite WAL (Write-Ahead Logging) storage. Even if power cuts abruptly, the database cannot be corrupted and all completed bills are 100% saved.</p>
 
         <h3>4. How do I change the Master PIN?</h3>
         <p>Go to the <strong>Settings</strong> tab on the Master PC, locate the Master PIN field, type your new 4-digit PIN, and click <strong>Save Settings</strong>.</p>
@@ -692,9 +692,9 @@
   </div>
 
   <footer style="text-align: center; padding: 2.5rem 1rem; color: #64748b; font-size: 0.9rem; border-top: 1px solid #e2e8f0; background: #ffffff;">
-    <strong>Vanur Farmer Producer Company Limited (VFPC Ltd)</strong><br>
-    Thailapuram Village, Vanur, Villupuram District, Tamil Nadu — 604102<br>
-    FSSAI Lic. No: 12423031000494 | Helpline & Technical Support: +91 98765 43210
+    <strong>Farmer Producer Company (FPO Ltd)</strong><br>
+    Main Road, District District, Tamil Nadu — 604102<br>
+    FSSAI Lic. No: 00000000000000 | Helpline & Technical Support: +91 98765 43210
   </footer>
 
 </body>

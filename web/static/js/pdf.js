@@ -1,5 +1,5 @@
 ﻿/* ==========================================================================
-   Siraazhi Pro POS â€” Vector PDF Export Engine
+   Farm2Bill â€” Vector PDF Export Engine
    
    WHAT IT IS:
      Client-side PDF generation engine that creates pristine vector-sharp

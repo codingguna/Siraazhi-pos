@@ -7,7 +7,7 @@
      - Ignores virtual adapters (WSL, Hyper-V, VirtualBox, Bluetooth, 169.254 APIPA).
      - Constructs client connect URLs (e.g., http://10.98.92.48:8080).
      - Allows staff on the shop floor to scan a QR code with their phone camera to
-       instantly launch the Siraazhi Staff Billing terminal on their mobile device.
+       instantly launch the Farm2Bill Staff Billing terminal on their mobile device.
 
    HOW IT WORKS:
      - Inspects all system network interfaces via net.Interfaces().

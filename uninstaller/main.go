@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Siraazhi Pro POS — Standalone Windows GUI Uninstaller
+   Farm2Bill — Standalone Windows GUI Uninstaller
    
    WHAT IT IS:
      Official native Windows uninstaller executable (uninstall.exe):
@@ -9,7 +9,7 @@
      - Safely backs up sales database before removing program files.
      - Removes Desktop and Start Menu shortcuts.
      - Deletes Windows startup registry keys and Control Panel registration.
-     - Safely removes C:\Program Files\SiraazhiPOS while preserving C:\ProgramData\SiraazhiPOS\data\pos.db.
+     - Safely removes C:\Program Files\Farm2Bill while preserving C:\ProgramData\Farm2Bill\data\pos.db.
      - ZERO DATA LOSS: All customer bills, products, and accounting records are kept intact.
    ========================================================================== */
 
@@ -110,7 +110,7 @@ func main() {
 	// If running directly inside Program Files, copy ourselves to %TEMP%
 	// and launch from there so Program Files can be completely deleted without file locks!
 	if !isFromTemp && !strings.HasPrefix(strings.ToLower(exePath), strings.ToLower(tempDir)) {
-		tempExe := filepath.Join(tempDir, "siraazhi_uninstall_worker.exe")
+		tempExe := filepath.Join(tempDir, "farm2bill_uninstall_worker.exe")
 		_ = copyFile(exePath, tempExe)
 
 		installDir := filepath.Dir(exePath)
@@ -131,7 +131,7 @@ func main() {
 		if programFiles == "" {
 			programFiles = `C:\Program Files`
 		}
-		installDir = filepath.Join(programFiles, "SiraazhiPOS")
+		installDir = filepath.Join(programFiles, "Farm2Bill")
 	}
 
 	// Resolve user AppData path
@@ -141,22 +141,22 @@ func main() {
 		if userProfile != "" {
 			appData = filepath.Join(userProfile, "AppData", "Roaming")
 		} else {
-			appData = filepath.Join(os.Getenv("ProgramData"), "SiraazhiPOS")
+			appData = filepath.Join(os.Getenv("ProgramData"), "Farm2Bill")
 		}
 	}
 
-	appDataDir := filepath.Join(appData, "SiraazhiPOS", "data")
-	backupDir := filepath.Join(appData, "SiraazhiPOS", "backups")
+	appDataDir := filepath.Join(appData, "Farm2Bill", "data")
+	backupDir := filepath.Join(appData, "Farm2Bill", "backups")
 	_ = os.MkdirAll(appDataDir, 0755)
 	_ = os.MkdirAll(backupDir, 0755)
 
 	appDataDb := filepath.Join(appDataDir, "pos.db")
-	programDataDb := filepath.Join(os.Getenv("ProgramData"), "SiraazhiPOS", "data", "pos.db")
+	programDataDb := filepath.Join(os.Getenv("ProgramData"), "Farm2Bill", "data", "pos.db")
 	installDb := filepath.Join(installDir, "data", "pos.db")
 
 	choice := messageBox(
-		"Siraazhi Pro POS — Uninstaller",
-		"Are you sure you want to uninstall Siraazhi Pro POS from your computer?\n\n"+
+		"Farm2Bill — Uninstaller",
+		"Are you sure you want to uninstall Farm2Bill from your computer?\n\n"+
 			"🛡️ ZERO DATA LOSS GUARANTEE:\n"+
 			"Your complete sales history, invoices, inventory, and shop settings in:\n"+
 			appDataDb+"\n"+
@@ -171,7 +171,7 @@ func main() {
 	}
 
 	// 1. Terminate running POS processes
-	exec.Command("taskkill", "/f", "/im", "siraazhi-pos.exe").Run()
+	exec.Command("taskkill", "/f", "/im", "Farm2Bill.exe").Run()
 	time.Sleep(300 * time.Millisecond)
 
 	// 2. Safety Migration & Backup of Database before removing program files
@@ -193,19 +193,19 @@ func main() {
 	// 3. Remove Desktop & Start Menu Shortcuts
 	psScript := `
 		$desk = [Environment]::GetFolderPath('Desktop');
-		Remove-Item -Path "$desk\Siraazhi Pro POS.lnk" -Force -ErrorAction SilentlyContinue;
+		Remove-Item -Path "$desk\Farm2Bill.lnk" -Force -ErrorAction SilentlyContinue;
 		$startMenu = [Environment]::GetFolderPath('CommonStartMenu');
-		Remove-Item -Path "$startMenu\Programs\Siraazhi Pro POS.lnk" -Force -ErrorAction SilentlyContinue;
-		Remove-Item -Path "$startMenu\Programs\SiraazhiPOS" -Recurse -Force -ErrorAction SilentlyContinue;
+		Remove-Item -Path "$startMenu\Programs\Farm2Bill.lnk" -Force -ErrorAction SilentlyContinue;
+		Remove-Item -Path "$startMenu\Programs\Farm2Bill" -Recurse -Force -ErrorAction SilentlyContinue;
 	`
 	exec.Command("powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", psScript).Run()
 
 	// 4. Remove Windows Boot Auto-Start (from both HKLM and HKCU)
-	exec.Command("reg", "delete", `HKLM\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "SiraazhiPOS", "/f").Run()
-	exec.Command("reg", "delete", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "SiraazhiPOS", "/f").Run()
+	exec.Command("reg", "delete", `HKLM\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "Farm2Bill", "/f").Run()
+	exec.Command("reg", "delete", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "Farm2Bill", "/f").Run()
 
 	// 5. Remove Control Panel Registration
-	exec.Command("reg", "delete", `HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\SiraazhiPOS`, "/f").Run()
+	exec.Command("reg", "delete", `HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\Farm2Bill`, "/f").Run()
 
 	// 6. Completely Remove Program Files Folder
 	// Because we are running from %TEMP%, installDir has no open handles from uninstall.exe
@@ -221,7 +221,7 @@ func main() {
 
 	messageBox(
 		"Uninstall Complete",
-		"✅ Siraazhi Pro POS has been uninstalled successfully.\n\n"+
+		"✅ Farm2Bill has been uninstalled successfully.\n\n"+
 			"• Program files removed from: "+installDir+"\n"+
 			"• Shortcuts and auto-start removed\n\n"+
 			"🛡️ All sales data, bills, and settings were safely preserved in:\n"+

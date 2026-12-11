@@ -55,7 +55,7 @@ async function capture() {
     const nameInput = document.getElementById('custName');
     const phoneInput = document.getElementById('custPhone');
     if (nameInput) nameInput.value = 'Kavitha R.';
-    if (phoneInput) phoneInput.value = '9876543210';
+    if (phoneInput) phoneInput.value = '9000000000';
     if (typeof setQuickCash === 'function') {
       setQuickCash(1000);
     }

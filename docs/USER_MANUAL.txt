@@ -1,15 +1,15 @@
 ================================================================================
-  SIRAAZHI PRO POS — STORE USER MANUAL & OPERATIONS GUIDE
-  Vanur Farmer Producer Company Limited (VFPC Ltd)
+  FARM2BILL — STORE USER MANUAL & OPERATIONS GUIDE
+  Farmer Producer Company (FPO Ltd)
 ================================================================================
 
 1. OVERVIEW
-   Siraazhi Pro POS is an enterprise point-of-sale, inventory tracking, and GST
+   Farm2Bill is an enterprise point-of-sale, inventory tracking, and GST
    invoicing software engineered specifically for traditional cold-pressed oil
    producers and retail outlets.
 
 2. GETTING STARTED
-   - Double-click the "Siraazhi Pro POS" shortcut on your Desktop.
+   - Double-click the "Farm2Bill" shortcut on your Desktop.
    - The native desktop application window will open automatically.
    - If the window is closed, double-clicking the Desktop shortcut will instantly
      reopen the POS without restarting the server or port conflicts.
@@ -54,5 +54,5 @@
      or modify product master data.
 
 ================================================================================
-  Vanur Farmer Producer Company Ltd • Vanur, Villupuram District, Tamil Nadu
+  Farmer Producer Company • District, State District, Tamil Nadu
 ================================================================================

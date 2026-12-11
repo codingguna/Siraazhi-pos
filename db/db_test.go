@@ -7,7 +7,7 @@ import (
 )
 
 func setupTestDB(t *testing.T) string {
-	tmpDir, err := os.MkdirTemp("", "siraazhi_test_*")
+	tmpDir, err := os.MkdirTemp("", "farm2bill_test_*")
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
@@ -40,7 +40,7 @@ func TestBillCreationAndMultiRevision(t *testing.T) {
 	}
 
 	// 2. Create bill with duplicate SKUs in cart (e.g. user scanned barcode twice: 2 + 3 = 5 items)
-	billNo, err := NextBillSeq("VFPC", "26-27")
+	billNo, err := NextBillSeq("FPO", "26-27")
 	if err != nil {
 		t.Fatalf("Failed to get bill no: %v", err)
 	}
@@ -51,7 +51,7 @@ func TestBillCreationAndMultiRevision(t *testing.T) {
 		Date:   "2026-10-22",
 		Customer: Customer{
 			Name:  "Kavitha",
-			Phone: "9876543210",
+			Phone: "9000000000",
 			State: "Tamil Nadu",
 		},
 		Items: []BillItem{
@@ -191,7 +191,7 @@ func TestInsufficientStockRejection(t *testing.T) {
 	_ = SaveProduct(p)
 
 	// Try to bill 5
-	billNo, _ := NextBillSeq("VFPC", "26-27")
+	billNo, _ := NextBillSeq("FPO", "26-27")
 	bill := Bill{
 		ID:     GenID("b"),
 		BillNo: billNo,

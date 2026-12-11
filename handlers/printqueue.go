@@ -26,8 +26,8 @@ import (
 	"sync"
 	"time"
 
-	"siraazhi-pos/db"
-	"siraazhi-pos/printer"
+	"farm2bill/db"
+	"farm2bill/printer"
 )
 
 // PrintJob represents a single invoice queued for physical hardware printing.

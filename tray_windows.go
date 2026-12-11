@@ -11,7 +11,7 @@ import (
 	"syscall"
 	"unsafe"
 
-	"siraazhi-pos/db"
+	"farm2bill/db"
 )
 
 var (

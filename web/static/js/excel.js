@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Siraazhi Pro POS — Multi-Format Excel (.xlsx) & CSV Export Engine
+   Farm2Bill — Multi-Format Excel (.xlsx) & CSV Export Engine
    
    WHAT IT IS:
      Client-side spreadsheet generation engine utilizing SheetJS (XLSX).
@@ -821,7 +821,7 @@ const ExportEngine = {
     // 5. Build Item-Wise Sales Summary Rows
     const itemSummaryRows = this.buildItemWiseSalesRows(bills, totalSales);
 
-    // 6. Build Grouped Sales Register Rows (VFPCL Format)
+    // 6. Build Grouped Sales Register Rows (FPO Format)
     const groupedSalesRows = this.buildGroupedSalesRegisterRows(bills);
 
     const wb = XLSX.utils.book_new();

@@ -2,7 +2,7 @@
    Package db — SQLite Database Engine & Data Access Object (DAO)
 
    WHAT IT IS:
-     The persistent data layer of Siraazhi Pro POS:
+     The persistent data layer of Farm2Bill:
      - Embedded SQLite engine running via pure Go (modernc.org/sqlite).
      - Requires ZERO external database servers, zero CGO, and zero runtime DLLs.
      - Automatically creates tables, indexes, and initial catalog defaults on first launch.
@@ -484,8 +484,8 @@ func GetSettings() (Settings, error) {
 	if strings.TrimSpace(s.MasterPin) == "" {
 		s.MasterPin = "1234"
 	}
-	// Preserve seamless upgrade for existing Vanur FPCL installations
-	if !s.OnboardingCompleted && strings.Contains(strings.ToUpper(s.CompanyName), "VANUR FARMER") {
+	// Preserve seamless upgrade for existing FPO FPCL installations
+	if !s.OnboardingCompleted && strings.Contains(strings.ToUpper(s.CompanyName), "FARMER PRODUCER") {
 		s.OnboardingCompleted = true
 	}
 	s.BrandTa = cleanTamilBrand(s.BrandTa)
@@ -678,7 +678,7 @@ func NextBillSeq(prefix, fy string) (string, error) {
 	}
 
 	// 2. BULLETPROOF SYNC: Query the actual MAX numeric suffix from existing bills matching prefix & fy
-	// Format is: PREFIX/FY/NNNN (e.g. VFPC/2026-27/0044)
+	// Format is: PREFIX/FY/NNNN (e.g. FPO/2026-27/0044)
 	pattern := fmt.Sprintf("%s/%s/%%", prefix, fy)
 	rows, err := tx.Query("SELECT bill_no FROM bills WHERE bill_no LIKE ?", pattern)
 	maxExisting := 0
@@ -2894,7 +2894,7 @@ func GetDiagnostics() map[string]interface{} {
 	if secDir := strings.TrimSpace(s.SecondaryBackupDir); secDir != "" {
 		secOK := false
 		if mkErr := os.MkdirAll(secDir, 0755); mkErr == nil {
-			probe := filepath.Join(secDir, ".siraazhi_write_probe")
+			probe := filepath.Join(secDir, ".farm2bill_write_probe")
 			if wErr := os.WriteFile(probe, []byte("ok"), 0644); wErr == nil {
 				_ = os.Remove(probe)
 				secOK = true

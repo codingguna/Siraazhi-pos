@@ -2,13 +2,13 @@
 // +build installer
 
 /* ==========================================================================
-   Siraazhi Pro POS — Official Self-Extracting Windows Setup Installer
+   Farm2Bill — Official Self-Extracting Windows Setup Installer
 
    
    WHAT IT IS:
      A single standalone Windows installer (.exe) that users run:
-     - Embeds the complete Siraazhi POS binary, uninstaller, and assets.
-     - Detects if Siraazhi Pro POS is already installed on the computer.
+     - Embeds the complete Farm2Bill binary, uninstaller, and assets.
+     - Detects if Farm2Bill is already installed on the computer.
      - If ALREADY INSTALLED, opens Maintenance Mode with options:
          1. MODIFY / UPDATE: Updates old files with the new updated version.
          2. REPAIR: Scans files and fixes any broken, missing, or corrupted files/shortcuts.
@@ -32,7 +32,7 @@ import (
 	"unsafe"
 )
 
-//go:embed siraazhi-pos.exe
+//go:embed Farm2Bill.exe
 var embeddedBinary []byte
 
 //go:embed uninstall.exe
@@ -148,7 +148,7 @@ func copyFile(src, dst string) error {
 }
 
 func isRegistryInstalled() bool {
-	cmd := exec.Command("reg", "query", `HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\SiraazhiPOS`)
+	cmd := exec.Command("reg", "query", `HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\Farm2Bill`)
 	return cmd.Run() == nil
 }
 
@@ -159,7 +159,7 @@ func backupDatabase(dataDir, installDir, actionName string) string {
 	_ = os.MkdirAll(backupDir, 0755)
 
 	targetDb := filepath.Join(dataDir, "pos.db")
-	programDataDb := filepath.Join(os.Getenv("ProgramData"), "SiraazhiPOS", "data", "pos.db")
+	programDataDb := filepath.Join(os.Getenv("ProgramData"), "Farm2Bill", "data", "pos.db")
 	oldInstallDb := filepath.Join(installDir, "data", "pos.db")
 
 	srcDb := ""
@@ -192,7 +192,7 @@ func backupDatabase(dataDir, installDir, actionName string) string {
 }
 
 func terminateRunningInstances() {
-	exec.Command("taskkill", "/f", "/im", "siraazhi-pos.exe").Run()
+	exec.Command("taskkill", "/f", "/im", "Farm2Bill.exe").Run()
 	time.Sleep(300 * time.Millisecond)
 }
 
@@ -200,41 +200,41 @@ func createShortcuts(targetExe, dataDir, installDir, targetIcon, targetUninstall
 	psScript := fmt.Sprintf(`
 		$ws = New-Object -ComObject WScript.Shell;
 		$desk = [Environment]::GetFolderPath('Desktop');
-		$s1 = $ws.CreateShortcut("$desk\Siraazhi Pro POS.lnk");
+		$s1 = $ws.CreateShortcut("$desk\Farm2Bill.lnk");
 		$s1.TargetPath = '%s';
 		$s1.Arguments = '-port 8080 -db ""%s\pos.db""';
 		$s1.WorkingDirectory = '%s';
 		$s1.IconLocation = '%s,0';
-		$s1.Description = 'Siraazhi Pro POS — Billing & Inventory Suite';
+		$s1.Description = 'Farm2Bill — Billing & Inventory Suite';
 		$s1.Save();
 
 		$startMenu = [Environment]::GetFolderPath('CommonStartMenu');
-		$programsFolder = "$startMenu\Programs\SiraazhiPOS";
+		$programsFolder = "$startMenu\Programs\Farm2Bill";
 		if (-not (Test-Path -Path $programsFolder)) {
 			New-Item -ItemType Directory -Path $programsFolder -Force | Out-Null;
 		}
 
-		$s2 = $ws.CreateShortcut("$programsFolder\Siraazhi Pro POS.lnk");
+		$s2 = $ws.CreateShortcut("$programsFolder\Farm2Bill.lnk");
 		$s2.TargetPath = '%s';
 		$s2.Arguments = '-port 8080 -db ""%s\pos.db""';
 		$s2.WorkingDirectory = '%s';
 		$s2.IconLocation = '%s,0';
-		$s2.Description = 'Siraazhi Pro POS — Billing & Inventory Suite';
+		$s2.Description = 'Farm2Bill — Billing & Inventory Suite';
 		$s2.Save();
 
-		$s3 = $ws.CreateShortcut("$programsFolder\Uninstall Siraazhi Pro POS.lnk");
+		$s3 = $ws.CreateShortcut("$programsFolder\Uninstall Farm2Bill.lnk");
 		$s3.TargetPath = '%s';
 		$s3.WorkingDirectory = '%s';
 		$s3.IconLocation = '%s,0';
-		$s3.Description = 'Uninstall Siraazhi Pro POS';
+		$s3.Description = 'Uninstall Farm2Bill';
 		$s3.Save();
 
-		$s4 = $ws.CreateShortcut("$startMenu\Programs\Siraazhi Pro POS.lnk");
+		$s4 = $ws.CreateShortcut("$startMenu\Programs\Farm2Bill.lnk");
 		$s4.TargetPath = '%s';
 		$s4.Arguments = '-port 8080 -db ""%s\pos.db""';
 		$s4.WorkingDirectory = '%s';
 		$s4.IconLocation = '%s,0';
-		$s4.Description = 'Siraazhi Pro POS — Billing & Inventory Suite';
+		$s4.Description = 'Farm2Bill — Billing & Inventory Suite';
 		$s4.Save();
 	`, targetExe, dataDir, installDir, targetIcon,
 		targetExe, dataDir, installDir, targetIcon,
@@ -248,14 +248,14 @@ func registerWindowsIntegration(targetExe, dataDir, installDir, targetIcon, targ
 	// Auto-start in Windows Run registry:
 	// Register strictly in HKCU (headless silent background) and delete any HKLM entry to avoid duplicate entries in Task Manager
 	runCmd := fmt.Sprintf(`"%s" -headless -port 8080 -db "%s\pos.db"`, targetExe, dataDir)
-	exec.Command("reg", "delete", `HKLM\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "SiraazhiPOS", "/f").Run()
-	exec.Command("reg", "add", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "SiraazhiPOS", "/t", "REG_SZ", "/d", runCmd, "/f").Run()
+	exec.Command("reg", "delete", `HKLM\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "Farm2Bill", "/f").Run()
+	exec.Command("reg", "add", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "Farm2Bill", "/t", "REG_SZ", "/d", runCmd, "/f").Run()
 
 	// Windows Settings / Control Panel (Add or Remove Programs)
-	regUninstall := `HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\SiraazhiPOS`
-	exec.Command("reg", "add", regUninstall, "/v", "DisplayName", "/t", "REG_SZ", "/d", "Siraazhi Pro POS (Vanur FPC Ltd)", "/f").Run()
+	regUninstall := `HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\Farm2Bill`
+	exec.Command("reg", "add", regUninstall, "/v", "DisplayName", "/t", "REG_SZ", "/d", "Farm2Bill (FPO FPC Ltd)", "/f").Run()
 	exec.Command("reg", "add", regUninstall, "/v", "DisplayVersion", "/t", "REG_SZ", "/d", "1.0.0", "/f").Run()
-	exec.Command("reg", "add", regUninstall, "/v", "Publisher", "/t", "REG_SZ", "/d", "Vanur Farmer Producer Company Limited", "/f").Run()
+	exec.Command("reg", "add", regUninstall, "/v", "Publisher", "/t", "REG_SZ", "/d", "Farmer Producer Company", "/f").Run()
 	exec.Command("reg", "add", regUninstall, "/v", "InstallLocation", "/t", "REG_SZ", "/d", installDir, "/f").Run()
 	exec.Command("reg", "add", regUninstall, "/v", "DisplayIcon", "/t", "REG_SZ", "/d", targetIcon, "/f").Run()
 	exec.Command("reg", "add", regUninstall, "/v", "UninstallString", "/t", "REG_SZ", "/d", fmt.Sprintf("\"%s\"", targetUninstaller), "/f").Run()
@@ -275,7 +275,7 @@ func main() {
 	if programFiles == "" {
 		programFiles = `C:\Program Files`
 	}
-	installDir := filepath.Join(programFiles, "SiraazhiPOS")
+	installDir := filepath.Join(programFiles, "Farm2Bill")
 
 	appData := os.Getenv("APPDATA")
 	if appData == "" {
@@ -283,18 +283,18 @@ func main() {
 		if userProfile != "" {
 			appData = filepath.Join(userProfile, "AppData", "Roaming")
 		} else {
-			appData = filepath.Join(os.Getenv("ProgramData"), "SiraazhiPOS")
+			appData = filepath.Join(os.Getenv("ProgramData"), "Farm2Bill")
 		}
 	}
-	dataDir := filepath.Join(appData, "SiraazhiPOS", "data")
+	dataDir := filepath.Join(appData, "Farm2Bill", "data")
 
-	targetExe := filepath.Join(installDir, "siraazhi-pos.exe")
+	targetExe := filepath.Join(installDir, "Farm2Bill.exe")
 	targetUninstaller := filepath.Join(installDir, "uninstall.exe")
 	targetIcon := filepath.Join(installDir, "app.ico")
 	targetReadme := filepath.Join(installDir, "README.txt")
 	targetLicense := filepath.Join(installDir, "LICENSE.txt")
 
-	// Detect if Siraazhi Pro POS is actively installed on the computer
+	// Detect if Farm2Bill is actively installed on the computer
 	// Both the executable file AND the Windows Uninstall registry key must be present!
 	// If uninstalled previously, it will proceed directly with a clean fresh installation.
 	isAlreadyInstalled := false
@@ -307,7 +307,7 @@ func main() {
 		// MAINTENANCE MODE (Already Installed)
 		// ====================================================================
 		maintenanceMsg := fmt.Sprintf(
-			"Siraazhi Pro POS is already installed on this computer!\n"+
+			"Farm2Bill is already installed on this computer!\n"+
 				"Location: %s\n\n"+
 				"An existing installation was detected. Please choose an action:\n\n"+
 				"• Click [Modify] to UPDATE old files with the new updated version.\n"+
@@ -320,7 +320,7 @@ func main() {
 		)
 
 		choice := messageBoxCustomButtons(
-			"Siraazhi Pro POS Setup — Maintenance Wizard",
+			"Farm2Bill Setup — Maintenance Wizard",
 			maintenanceMsg,
 			"Modify / Update",
 			"Repair",
@@ -359,12 +359,12 @@ func main() {
 
 			messageBox(
 				"Update Complete",
-				"✅ Siraazhi Pro POS has been successfully updated to the latest version!\n\n"+
+				"✅ Farm2Bill has been successfully updated to the latest version!\n\n"+
 					"• Old program files replaced with new updated version\n"+
 					"• Desktop & Start Menu shortcuts refreshed\n"+
 					"• Windows background service and auto-start updated\n"+
 					"• Sales database & settings: Safely preserved (0 data lost)"+backupNotice+"\n\n"+
-					"Launching updated Siraazhi Pro POS now...",
+					"Launching updated Farm2Bill now...",
 				MB_ICONINFO,
 			)
 
@@ -426,12 +426,12 @@ func main() {
 
 			messageBox(
 				"Repair Complete",
-				"✅ Siraazhi Pro POS repair completed successfully!\n\n"+
+				"✅ Farm2Bill repair completed successfully!\n\n"+
 					"• All program files scanned & verified (Fixed items: "+fmt.Sprintf("%d", fixedCount)+")\n"+
 					"• Desktop & Start Menu shortcuts verified and repaired\n"+
 					"• Windows auto-start and uninstall registry keys restored\n"+
 					"• Sales database: Verified intact and preserved (0 data lost)"+backupNotice+"\n\n"+
-					"Launching Siraazhi Pro POS now...",
+					"Launching Farm2Bill now...",
 				MB_ICONINFO,
 			)
 
@@ -449,9 +449,9 @@ func main() {
 		// FIRST-TIME INSTALLATION (Not Yet Installed)
 		// ====================================================================
 		choice := messageBox(
-			"Siraazhi Pro POS — Setup Wizard",
-			"Welcome to Siraazhi Pro POS Setup!\n\n"+
-				"Would you like to install Siraazhi Pro POS to C:\\Program Files\\SiraazhiPOS\n"+
+			"Farm2Bill — Setup Wizard",
+			"Welcome to Farm2Bill Setup!\n\n"+
+				"Would you like to install Farm2Bill to C:\\Program Files\\Farm2Bill\n"+
 				"and create Desktop & Start Menu shortcuts?\n\n"+
 				"🛡️ ZERO DATA LOSS: If any database already exists on this PC, it will be\n"+
 				"automatically preserved and never overwritten.",
@@ -490,12 +490,12 @@ func main() {
 
 		messageBox(
 			"Setup Complete",
-			"✅ Siraazhi Pro POS has been installed successfully!\n\n"+
+			"✅ Farm2Bill has been installed successfully!\n\n"+
 				"• Installed Location: "+installDir+"\n"+
 				"• Uninstaller Available: "+targetUninstaller+"\n"+
-				"• Desktop Shortcut: Siraazhi Pro POS\n"+
+				"• Desktop Shortcut: Farm2Bill\n"+
 				"• Background Service: Active on port 8080"+backupNotice+"\n\n"+
-				"Launching Siraazhi Pro POS now...",
+				"Launching Farm2Bill now...",
 			MB_ICONINFO,
 		)
 
