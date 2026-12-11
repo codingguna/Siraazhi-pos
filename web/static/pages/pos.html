@@ -110,11 +110,11 @@
       </div>
 
       <!-- Optional Customer Details (GSTIN, State & Address) -->
-      <div class="customer-row sub-row" id="gstDetailsRow" style="display:none; gap:6px;">
-        <input type="text" id="custGstin" placeholder="Customer GSTIN (Optional B2B)" style="flex:1.2;"
+      <div class="customer-row sub-row" id="gstDetailsRow" style="display:none; gap:6px; width:100%; box-sizing:border-box;">
+        <input type="text" id="custGstin" placeholder="GSTIN (Optional)" maxlength="15" style="width:138px; flex:0 0 138px; min-width:0; box-sizing:border-box;"
           oninput="onGstinInput(this.value)">
         <select id="custState"
-          style="width:118px; flex:0 0 118px; padding:6px 6px; border:1px solid var(--border-color); border-radius:4px; font-size:12px; background:var(--bg-card); color:var(--text-main);"
+          style="width:110px; flex:0 0 110px; min-width:0; box-sizing:border-box; padding:6px 6px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px; background:#ffffff; color:#0f172a;"
           onchange="onStateSelectChange()">
           <option value="Tamil Nadu">Tamil Nadu</option>
           <option value="Puducherry">Puducherry</option>
@@ -136,7 +136,7 @@
           <option value="Goa">Goa</option>
           <option value="Other">Other State</option>
         </select>
-        <input type="text" id="custAddress" placeholder="Address & City (Optional)" style="flex:1.5;">
+        <input type="text" id="custAddress" placeholder="Address & City (Optional)" style="flex:1 1 0; min-width:0; box-sizing:border-box;">
       </div>
 
       <!-- Invoice Settings Bar -->
