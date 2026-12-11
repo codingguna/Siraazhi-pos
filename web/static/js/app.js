@@ -4126,7 +4126,7 @@ function populateSettingsForm() {
   $('setFssai').value = s.fssai || '';
   $('setGstin').value = s.gstin || '';
   if ($('setEmail')) $('setEmail').value = s.email || '';
-  $('setPrefix').value = s.billPrefix || 'VFPC';
+  $('setPrefix').value = s.billPrefix || 'FPO';
   $('setFY').value = s.financialYear || '2026-27';
   $('setFooterEn').value = s.footerNoteEn || '';
   $('setFooterTa').value = sanitizeTamilFooter(s.footerNoteTa);

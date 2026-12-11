@@ -687,19 +687,23 @@ func BuildA5InvoiceText(bill *db.Bill, s *db.Settings) string {
 	const width = 64
 	var sb strings.Builder
 
-	companyName := "VANUR FARMER PRODUCER CO. LTD"
+	companyName := "FARMER PRODUCER COMPANY"
 	if s != nil && s.CompanyName != "" {
 		companyName = strings.ToUpper(s.CompanyName)
 	}
 
-	brandEn := "Siraazhi"
+	brandEn := "Farm2Bill"
 	if s != nil && s.BrandEn != "" {
 		brandEn = s.BrandEn
 	}
 
 	sb.WriteString("+" + strings.Repeat("-", width-2) + "+\n")
 	sb.WriteString(formatBoxCenter(companyName, width) + "\n")
-	sb.WriteString(formatBoxCenter(brandEn+" — Pure Marachekku Oils", width) + "\n")
+	if s != nil && s.Tagline != "" {
+		sb.WriteString(formatBoxCenter(brandEn+" — "+s.Tagline, width) + "\n")
+	} else {
+		sb.WriteString(formatBoxCenter(brandEn, width) + "\n")
+	}
 	if s != nil && s.Phone != "" && s.Gstin != "" {
 		sb.WriteString(formatBoxCenter("Ph: "+s.Phone+" | GSTIN: "+s.Gstin, width) + "\n")
 	}

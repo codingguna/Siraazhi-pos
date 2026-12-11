@@ -271,7 +271,7 @@ const PrintEngine = {
       <div class="receipt-58mm">
         <div class="center">
           <div class="header-title">${s.brandEn || 'Siraazhi'} (${this.cleanBrandTa(s)})</div>
-          <div style="font-size:8px;">${s.companyName || 'VFPC Ltd'}</div>
+          <div style="font-size:8px;">${s.companyName || 'Farmer Producer Company'}</div>
           <div style="font-size:8px;">FSSAI: ${s.fssai || '-'}</div>
           ${bill.gstOn && s.gstin ? `<div style="font-size:8px;">GSTIN: ${s.gstin}</div>` : ''}
           <div class="dashed-line"></div>
@@ -695,8 +695,8 @@ const PrintEngine = {
       <div class="receipt-80mm">
         <div class="center">
           <div class="header-title">${s.companyName || 'FARMER PRODUCER COMPANY'}</div>
-          <div class="header-title" style="font-size:15px;">${s.brandEn || 'Siraazhi'} (${this.cleanBrandTa(s)})</div>
-          <div class="header-sub">${s.tagline || 'Pure Traditional Marachekku Oils'}</div>
+          ${(s.brandEn || this.cleanBrandTa(s)) ? `<div class="header-title" style="font-size:15px;">${s.brandEn || ''}${this.cleanBrandTa(s) ? ` (${this.cleanBrandTa(s)})` : ''}</div>` : ''}
+          ${s.tagline ? `<div class="header-sub">${s.tagline}</div>` : ''}
           ${s.address ? `<div class="header-sub">${s.address}</div>` : ''}
           <div class="header-sub">Ph: ${s.phone || '-'} | FSSAI: ${s.fssai || '-'}</div>
           <div class="dashed-line"></div>
@@ -744,10 +744,10 @@ const PrintEngine = {
           <div>
             <h1>${s.companyName || 'FARMER PRODUCER COMPANY'}</h1>
             <div style="font-size:15px; font-weight:bold; color:#1b5e20;">
-              ${s.brandEn || 'Siraazhi'} (${this.cleanBrandTa(s)}) — ${s.tagline || 'Pure Traditional Marachekku Oils'}
+              ${s.brandEn || ''}${this.cleanBrandTa(s) ? ` (${this.cleanBrandTa(s)})` : ''}${s.tagline ? ` — ${s.tagline}` : ''}
             </div>
             ${s.address ? `<div>${s.address}</div>` : ''}
-            <div>Phone: <b>${s.phone || '-'}</b> | FSSAI Lic. No: <b>${s.fssai || '12423031000494'}</b></div>
+            ${(s.phone || s.fssai) ? `<div>${s.phone ? `Phone: <b>${s.phone}</b>` : ''}${s.phone && s.fssai ? ' | ' : ''}${s.fssai ? `FSSAI Lic. No: <b>${s.fssai}</b>` : ''}</div>` : ''}
           </div>
           <div style="text-align:right;">
             <div class="badge-invoice">HARDWARE VERIFICATION TEST</div>
@@ -905,7 +905,7 @@ const PrintEngine = {
     const s = settings || {};
     const cust = ledger.customer || {};
     const company = s.companyName || 'FARMER PRODUCER COMPANY';
-    const compAddr = (s.address || 'Villupuram, Tamil Nadu') + (s.gstin ? ` • GSTIN: <b>${s.gstin}</b>` : '') + (s.phone ? ` • Ph: <b>${s.phone}</b>` : '');
+    const compAddr = (s.address || 'Tamil Nadu') + (s.gstin ? ` • GSTIN: <b>${s.gstin}</b>` : '') + (s.phone ? ` • Ph: <b>${s.phone}</b>` : '');
     const periodStr = (ledger.fromDate || 'Start') + ' to ' + (ledger.toDate || 'Present');
 
     // Page styling for clean A4 print
@@ -1142,8 +1142,8 @@ const PrintEngine = {
     const address = (settings && settings.address) || '';
     const phone = (settings && settings.phone) || '';
     const email = (settings && settings.email) || '';
-    const gstin = (settings && settings.gstin) || '33AAJCV1242R1ZY';
-    const fssai = (settings && settings.fssai) || '12423031000494';
+    const gstin = (settings && settings.gstin) || '';
+    const fssai = (settings && settings.fssai) || '';
     const logos = getStoreLogos(settings);
 
     const cust = returnDoc.customer || {};
@@ -1178,7 +1178,7 @@ const PrintEngine = {
           <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid #000;">
             <div style="width:42%;">
               <h3 style="margin:0 0 2px 0; font-size:13px; font-weight:800;">${company}</h3>
-              <div style="font-size:11px; font-weight:600; color:#1b5e20;">${brandEn} (${brandTa}) — ${(settings && settings.tagline) || 'Pure Traditional chekku Oils'}</div>
+              <div style="font-size:11px; font-weight:600; color:#1b5e20;">${brandEn}${brandTa ? ` (${brandTa})` : ''}${(settings && settings.tagline) ? ` — ${settings.tagline}` : ''}</div>
               ${fssai ? `<div style="font-size:9.5px; margin-top:2px;">FSSAI Lic. No: ${fssai}</div>` : ''}
             </div>
 

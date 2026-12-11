@@ -1720,7 +1720,7 @@ func drawTestSlipA4GDI(hdc uintptr, printerName, orientation, colorMode string, 
 	hBrushHeader := createBrush(colorLightGray)
 	hBrushBlack := createBrush(colorBlack)
 
-	companyName := "VANUR FARMER PRODUCER COMPANY LIMITED"
+	companyName := "FARMER PRODUCER COMPANY"
 	if s != nil && s.CompanyName != "" {
 		companyName = strings.ToUpper(s.CompanyName)
 	}
@@ -1737,12 +1737,23 @@ func drawTestSlipA4GDI(hdc uintptr, printerName, orientation, colorMode string, 
 	drawText("HARDWARE VERIFICATION TEST", right-badgeW, curY, right, curY+badgeH, fBadge, colorWhite, DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX)
 
 	curY += scaleY(6.5)
-	drawText("Siraazhi (சீராழி) — Pure Traditional Marachekku Oils", left, curY, left+scaleX(120), curY+scaleY(5), fBrand, colorDarkGreen, DT_LEFT|DT_SINGLELINE|DT_NOPREFIX)
+	brandTest := "Farm2Bill POS"
+	if s != nil && s.BrandEn != "" {
+		brandTest = s.BrandEn
+		if s.Tagline != "" {
+			brandTest += " — " + s.Tagline
+		}
+	}
+	drawText(brandTest, left, curY, left+scaleX(120), curY+scaleY(5), fBrand, colorDarkGreen, DT_LEFT|DT_SINGLELINE|DT_NOPREFIX)
 	curY += scaleY(5)
-	drawText("Thailapuram Village, Vanur, Villupuram, Tamil Nadu", left, curY, left+scaleX(120), curY+scaleY(4.5), fSub, colorDarkGray, DT_LEFT|DT_SINGLELINE|DT_NOPREFIX)
-	curY += scaleY(4.5)
-	drawText("Phone: 9876543210 | FSSAI Lic. No: 12423031000494", left, curY, left+scaleX(120), curY+scaleY(4.5), fSub, colorBlack, DT_LEFT|DT_SINGLELINE|DT_NOPREFIX)
-	curY += scaleY(5)
+	if s != nil && s.Address != "" {
+		drawText(s.Address, left, curY, left+scaleX(120), curY+scaleY(4.5), fSub, colorDarkGray, DT_LEFT|DT_SINGLELINE|DT_NOPREFIX)
+		curY += scaleY(4.5)
+	}
+	if s != nil && (s.Phone != "" || s.Fssai != "") {
+		drawText(fmt.Sprintf("Phone: %s | FSSAI Lic. No: %s", s.Phone, s.Fssai), left, curY, left+scaleX(120), curY+scaleY(4.5), fSub, colorBlack, DT_LEFT|DT_SINGLELINE|DT_NOPREFIX)
+		curY += scaleY(5)
+	}
 
 	drawLine(left, curY, right, curY, hPenThick)
 	curY += scaleY(4)
@@ -1813,7 +1824,7 @@ func drawTestSlip80mmGDI(hdc uintptr, printerName string, s *db.Settings) {
 
 	hPenDashed := createPen(PS_DASH, 1, colorBlack)
 
-	companyName := "VANUR FARMER PRODUCER COMPANY LIMITED"
+	companyName := "FARMER PRODUCER COMPANY"
 	if s != nil && s.CompanyName != "" {
 		companyName = strings.ToUpper(s.CompanyName)
 	}
@@ -1829,14 +1840,24 @@ func drawTestSlip80mmGDI(hdc uintptr, printerName string, s *db.Settings) {
 	// Header
 	drawText(companyName, left, curY, right, curY+scaleY(4.5), fTitle80, colorBlack, DT_CENTER|DT_NOPREFIX)
 	curY += scaleY(4.8)
-	drawText("Siraazhi (சீராழி)", left, curY, right, curY+scaleY(5.5), fBrand80, colorBlack, DT_CENTER|DT_NOPREFIX)
+	brand80 := "Farm2Bill"
+	if s != nil && s.BrandEn != "" {
+		brand80 = s.BrandEn
+	}
+	drawText(brand80, left, curY, right, curY+scaleY(5.5), fBrand80, colorBlack, DT_CENTER|DT_NOPREFIX)
 	curY += scaleY(5.5)
-	drawText("Pure Traditional Marachekku Oils", left, curY, right, curY+scaleY(4), fSub80, colorBlack, DT_CENTER|DT_NOPREFIX)
-	curY += scaleY(4)
-	drawText("Thailapuram Village, Vanur, Villupuram, Tamil Nadu", left, curY, right, curY+scaleY(4), fSub80, colorDarkGray, DT_CENTER|DT_NOPREFIX)
-	curY += scaleY(4)
-	drawText("Ph: 9876543210 | FSSAI: 12423031000494", left, curY, right, curY+scaleY(4), fSub80, colorDarkGray, DT_CENTER|DT_NOPREFIX)
-	curY += scaleY(4)
+	if s != nil && s.Tagline != "" {
+		drawText(s.Tagline, left, curY, right, curY+scaleY(4), fSub80, colorBlack, DT_CENTER|DT_NOPREFIX)
+		curY += scaleY(4)
+	}
+	if s != nil && s.Address != "" {
+		drawText(s.Address, left, curY, right, curY+scaleY(4), fSub80, colorDarkGray, DT_CENTER|DT_NOPREFIX)
+		curY += scaleY(4)
+	}
+	if s != nil && (s.Phone != "" || s.Fssai != "") {
+		drawText(fmt.Sprintf("Ph: %s | FSSAI: %s", s.Phone, s.Fssai), left, curY, right, curY+scaleY(4), fSub80, colorDarkGray, DT_CENTER|DT_NOPREFIX)
+		curY += scaleY(4)
+	}
 
 	drawLine(left, curY, right, curY, hPenDashed)
 	curY += scaleY(2)
