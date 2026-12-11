@@ -33,6 +33,7 @@ type Settings struct {
 	Tagline        string   `json:"tagline"`
 	Address        string   `json:"address"`
 	Phone          string   `json:"phone"`
+	Email          string   `json:"email"`
 	Fssai          string   `json:"fssai"`
 	Gstin          string   `json:"gstin"`
 	GstDefaultOn   bool     `json:"gstDefaultOn"`

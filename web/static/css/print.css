@@ -360,8 +360,14 @@
   .invoice-a4 .brand-line {
     font-size: 12px;
     font-weight: bold;
-    color: #1b5e20;
+    color: #15803d;
     margin-bottom: 2px;
+  }
+
+  .invoice-a4 .brand-en,
+  .receipt-80mm .brand-en {
+    color: #15803d !important;
+    font-weight: 800;
   }
 
   .invoice-a4 .fssai-line {

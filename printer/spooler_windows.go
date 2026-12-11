@@ -1117,8 +1117,8 @@ func drawSingleInvoiceA4GDI(hdc uintptr, bill *db.Bill, s *db.Settings, startYmm
 	drawLine(midX-scaleX(14), curY, midX+scaleX(14), curY, hPenThick)
 	curY += scaleY(2.2 * vMult)
 
-	// Boxed Company Header (Left: Company/Brand/FSSAI, Right: Address/GSTIN/Phone)
-	hdrH := scaleY(19.5 * vMult)
+	// Boxed Company Header (Left: Company/Brand/FSSAI, Right: Address/GSTIN/Phone/Email)
+	hdrH := scaleY(21.5 * vMult)
 	drawRect(left, curY, right, curY+hdrH, hPenBorder, hBrushWhite)
 
 	drawText(companyName, left+scaleX(4), curY+scaleY(2.0*vMult), left+scaleX(112), curY+scaleY(7.5*vMult), fTitle, colorBlack, DT_LEFT|DT_SINGLELINE|DT_NOPREFIX)
@@ -1155,6 +1155,10 @@ func drawSingleInvoiceA4GDI(hdc uintptr, bill *db.Bill, s *db.Settings, startYmm
 	}
 	if phone != "" {
 		drawText("Phone: "+phone, left+scaleX(114), hdrRightY, right-scaleX(4), hdrRightY+scaleY(4.5*vMult), fSub, colorBlack, DT_RIGHT|DT_SINGLELINE|DT_NOPREFIX)
+		hdrRightY += scaleY(4.8 * vMult)
+	}
+	if s != nil && strings.TrimSpace(s.Email) != "" {
+		drawText("Email: "+strings.TrimSpace(s.Email), left+scaleX(114), hdrRightY, right-scaleX(4), hdrRightY+scaleY(4.5*vMult), fSub, colorBlack, DT_RIGHT|DT_SINGLELINE|DT_NOPREFIX)
 	}
 
 	curY += hdrH + scaleY(2.5*vMult)
@@ -1305,7 +1309,20 @@ func drawSingleInvoiceA4GDI(hdc uintptr, bill *db.Bill, s *db.Settings, startYmm
 		drawText("IGST", tx4, tY, tx5, tY+scaleY(5.5*vMult), fDecl, colorBlack, DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX)
 		drawText("Total Tax", tx5, tY, tx6, tY+scaleY(5.5*vMult), fDecl, colorBlack, DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX)
 
-		drawText("1512 / 1513", tx0, tY+scaleY(5.5*vMult), tx1, tY+scaleY(12*vMult), fDecl, colorBlack, DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX)
+		hsnSeen := map[string]bool{}
+		var hsnList []string
+		for _, it := range bill.Items {
+			h := strings.TrimSpace(it.HSN)
+			if h != "" && !hsnSeen[h] {
+				hsnSeen[h] = true
+				hsnList = append(hsnList, h)
+			}
+		}
+		hsnDisplay := "-"
+		if len(hsnList) > 0 {
+			hsnDisplay = strings.Join(hsnList, " / ")
+		}
+		drawText(hsnDisplay, tx0, tY+scaleY(5.5*vMult), tx1, tY+scaleY(12*vMult), fDecl, colorBlack, DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX)
 		drawText(fmt.Sprintf("₹%.2f", bill.Taxable), tx1, tY+scaleY(5.5*vMult), tx2-scaleX(1), tY+scaleY(12*vMult), fDecl, colorBlack, DT_RIGHT|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX)
 		drawText(fmt.Sprintf("₹%.2f", bill.CGST), tx2, tY+scaleY(5.5*vMult), tx3-scaleX(1), tY+scaleY(12*vMult), fDecl, colorBlack, DT_RIGHT|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX)
 		drawText(fmt.Sprintf("₹%.2f", bill.SGST), tx3, tY+scaleY(5.5*vMult), tx4-scaleX(1), tY+scaleY(12*vMult), fDecl, colorBlack, DT_RIGHT|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX)
@@ -1604,12 +1621,25 @@ func drawReceipt80mmGDI(hdc uintptr, bill *db.Bill, s *db.Settings) {
 	drawLine(left, curY, right, curY, hPenDashed)
 	curY += scaleY(2)
 
-	// 3. Totals Block
-	drawText(fmt.Sprintf("Subtotal: %.2f", bill.Subtotal), left, curY, right, curY+scaleY(4), fText80, colorBlack, DT_RIGHT|DT_NOPREFIX)
+	// 3. Totals & GST Block (matching A4 order: Sub Total -> Taxable -> SGST/CGST -> GRAND TOTAL)
+	drawText(fmt.Sprintf("Sub Total: ₹%.2f", bill.Subtotal), left, curY, right, curY+scaleY(4), fText80, colorBlack, DT_RIGHT|DT_NOPREFIX)
 	curY += scaleY(4.2)
 	if bill.Discount > 0 {
-		drawText(fmt.Sprintf("Discount: -%.2f", bill.Discount), left, curY, right, curY+scaleY(4), fText80, colorBlack, DT_RIGHT|DT_NOPREFIX)
+		drawText(fmt.Sprintf("Discount: -₹%.2f", bill.Discount), left, curY, right, curY+scaleY(4), fText80, colorBlack, DT_RIGHT|DT_NOPREFIX)
 		curY += scaleY(4.2)
+	}
+	if bill.GSTOn {
+		drawText(fmt.Sprintf("Taxable Amount: ₹%.2f", bill.Taxable), left, curY, right, curY+scaleY(4), fSub80, colorBlack, DT_RIGHT|DT_NOPREFIX)
+		curY += scaleY(4.0)
+		if bill.IGST > 0 {
+			drawText(fmt.Sprintf("Add : IGST: ₹%.2f", bill.IGST), left, curY, right, curY+scaleY(4), fSub80, colorBlack, DT_RIGHT|DT_NOPREFIX)
+			curY += scaleY(4.0)
+		} else {
+			drawText(fmt.Sprintf("Add : SGST: ₹%.2f", bill.SGST), left, curY, right, curY+scaleY(4), fSub80, colorBlack, DT_RIGHT|DT_NOPREFIX)
+			curY += scaleY(4.0)
+			drawText(fmt.Sprintf("Add : CGST: ₹%.2f", bill.CGST), left, curY, right, curY+scaleY(4), fSub80, colorBlack, DT_RIGHT|DT_NOPREFIX)
+			curY += scaleY(4.0)
+		}
 	}
 
 	drawLine(left, curY, right, curY, hPenDashed)
@@ -1628,9 +1658,6 @@ func drawReceipt80mmGDI(hdc uintptr, bill *db.Bill, s *db.Settings) {
 
 	if !bill.GSTOn {
 		drawText("*** RETAIL CASH MEMO (NO TAX) ***", left, curY, right, curY+scaleY(4), fSub80, colorBlack, DT_CENTER|DT_NOPREFIX)
-		curY += scaleY(4)
-	} else {
-		drawText(fmt.Sprintf("Taxable: ₹%.2f | Total GST (incl.): ₹%.2f", bill.Taxable, bill.GSTAmt), left, curY, right, curY+scaleY(3.8), fSub80, colorBlack, DT_RIGHT|DT_NOPREFIX)
 		curY += scaleY(4)
 	}
 

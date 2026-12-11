@@ -156,14 +156,12 @@ const PrintEngine = {
       </tr>
     `).join('');
 
-    const taxBreakdown = bill.gstOn ? `
-      <div class="dashed-line"></div>
-      <div class="right" style="font-size:10px;">
-        Taxable: ${this.formatINR(bill.taxable)}<br>
-        ${bill.igst > 0 ? `IGST: ${this.formatINR(bill.igst)}<br>` : `CGST (2.5%): ${this.formatINR(bill.cgst)} | SGST (2.5%): ${this.formatINR(bill.sgst)}<br>`}
-        Total GST (incl.): ${this.formatINR(bill.gstAmt)}
-      </div>
-    ` : '<div class="center" style="font-size:10px; margin:2px 0;">*** RETAIL CASH MEMO (NO TAX) ***</div>';
+    const taxLines80 = bill.gstOn ? `
+      <div>Taxable Amount: ${this.formatINR(bill.taxable)}</div>
+      ${bill.igst > 0
+        ? `<div>Add : IGST: ${this.formatINR(bill.igst)}</div>`
+        : `<div>Add : SGST: ${this.formatINR(bill.sgst)}</div><div>Add : CGST: ${this.formatINR(bill.cgst)}</div>`}
+    ` : '';
 
     return `
       <div class="receipt-80mm">
@@ -210,11 +208,13 @@ const PrintEngine = {
         </table>
 
         <div class="dashed-line"></div>
-        <div class="right">
-          <div>Subtotal: ${this.formatINR(bill.subtotal)}</div>
+        <div class="right" style="font-size:11px;">
+          <div>Sub Total: ${this.formatINR(bill.subtotal)}</div>
           ${bill.discount > 0 ? `<div>Discount: -${this.formatINR(bill.discount)}</div>` : ''}
+          ${taxLines80}
         </div>
 
+        <div class="dashed-line"></div>
         <div class="grand-total-box center">
           GRAND TOTAL: ${this.formatINR(bill.grandTotal)}
         </div>
@@ -222,8 +222,7 @@ const PrintEngine = {
         <div class="right" style="font-size:11px;">
           Paid: <b>${this.formatINR(bill.paid)}</b> (${this.formatPayMode(bill)}) &nbsp;|&nbsp; Balance: ${this.formatINR(bill.balance)}
         </div>
-
-        ${taxBreakdown}
+        ${!bill.gstOn ? '<div class="center" style="font-size:10px; margin:2px 0;">*** RETAIL CASH MEMO (NO TAX) ***</div>' : ''}
 
         ${(() => {
           if (s && s.showUpiQr === false) return '';
@@ -460,9 +459,10 @@ const PrintEngine = {
         `;
       }).join('');
     } else {
+      const uniqueHsns = [...new Set((bill.items || []).map(it => String(it.hsn || '').trim()).filter(Boolean))].join(' / ') || '-';
       hsnRowsHtml = `
         <tr>
-          <td class="center">1512 / 1513</td>
+          <td class="center">${uniqueHsns}</td>
           <td class="center">0%</td>
           <td class="right">${this.formatINR(bill.grandTotal)}</td>
           <td class="right">₹0.00</td>

@@ -4125,6 +4125,7 @@ function populateSettingsForm() {
   $('setPhone').value = s.phone || '';
   $('setFssai').value = s.fssai || '';
   $('setGstin').value = s.gstin || '';
+  if ($('setEmail')) $('setEmail').value = s.email || '';
   $('setPrefix').value = s.billPrefix || 'VFPC';
   $('setFY').value = s.financialYear || '2026-27';
   $('setFooterEn').value = s.footerNoteEn || '';
@@ -4378,6 +4379,7 @@ async function saveSettingsForm() {
     phone: $('setPhone').value.trim(),
     fssai: $('setFssai').value.trim(),
     gstin: $('setGstin').value.trim(),
+    email: $('setEmail') ? $('setEmail').value.trim() : (SETTINGS.email || ''),
     billPrefix: $('setPrefix').value.trim(),
     financialYear: $('setFY').value.trim(),
     footerNoteEn: $('setFooterEn').value.trim(),
