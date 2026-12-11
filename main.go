@@ -167,6 +167,7 @@ func main() {
 	mux.HandleFunc("/api/backup", handlers.HandleBackup)
 	mux.HandleFunc("/api/backup/now", handlers.HandleBackupNow)
 	mux.HandleFunc("/api/restore", handlers.HandleRestore)
+	mux.HandleFunc("/api/restore-db", handlers.HandleRestoreDB)
 	mux.HandleFunc("/api/system/checkpoint", func(w http.ResponseWriter, r *http.Request) {
 		if err := db.CheckpointDB(); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)

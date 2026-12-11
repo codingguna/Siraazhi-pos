@@ -27,6 +27,7 @@ import (
 	"encoding/csv"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"siraazhi-pos/db"
 	"time"
@@ -79,6 +80,36 @@ func HandleBackup(w http.ResponseWriter, r *http.Request) {
 
 // HandleRestore imports data from a JSON dump.
 // Flow: decodes JSON body -> validates required settings & product arrays -> executes atomic DB upserts -> returns recovery stats.
+// HandleRestoreDB handles POST /api/restore-db to restore a full SQLite .db backup file.
+func HandleRestoreDB(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		ErrorJSON(w, http.StatusMethodNotAllowed, "Method not allowed")
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, 100<<20) // 100 MB limit
+	if err := r.ParseMultipartForm(64 << 20); err != nil {
+		ErrorJSON(w, http.StatusBadRequest, "Invalid multipart upload: "+err.Error())
+		return
+	}
+	file, _, err := r.FormFile("file")
+	if err != nil {
+		ErrorJSON(w, http.StatusBadRequest, "Missing .db file field: "+err.Error())
+		return
+	}
+	defer file.Close()
+
+	raw, err := io.ReadAll(file)
+	if err != nil {
+		ErrorJSON(w, http.StatusBadRequest, "Failed to read uploaded .db file: "+err.Error())
+		return
+	}
+	if err := db.RestoreFromDBBytes(raw); err != nil {
+		ErrorJSON(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	JSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
 func HandleRestore(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		ErrorJSON(w, http.StatusMethodNotAllowed, "Method not allowed")

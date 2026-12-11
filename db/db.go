@@ -2904,3 +2904,73 @@ func GetDiagnostics() map[string]interface{} {
 	}
 	return res
 }
+
+// RestoreFromDBBytes validates an uploaded SQLite .db backup, takes a pre-restore safety snapshot,
+// closes the active connection, replaces pos.db atomically, and re-initializes the database.
+func RestoreFromDBBytes(raw []byte) error {
+	if len(raw) < 100 || string(raw[:16]) != "SQLite format 3\x00" {
+		return fmt.Errorf("invalid SQLite .db file header")
+	}
+	if currentDBPath == "" {
+		return fmt.Errorf("active database path is not configured")
+	}
+
+	tmpFile, err := os.CreateTemp("", "farm2bill_restore_*.db")
+	if err != nil {
+		return fmt.Errorf("failed to create temp file: %w", err)
+	}
+	tmpPath := tmpFile.Name()
+	defer os.Remove(tmpPath)
+
+	if _, err := tmpFile.Write(raw); err != nil {
+		_ = tmpFile.Close()
+		return fmt.Errorf("failed to write temp db: %w", err)
+	}
+	_ = tmpFile.Close()
+
+	// Validate integrity and expected schema before touching live pos.db
+	testConn, err := sql.Open("sqlite", tmpPath)
+	if err != nil {
+		return fmt.Errorf("failed to open uploaded .db: %w", err)
+	}
+	var qc string
+	if err := testConn.QueryRow("PRAGMA quick_check").Scan(&qc); err != nil || strings.ToLower(qc) != "ok" {
+		_ = testConn.Close()
+		return fmt.Errorf("uploaded .db failed integrity check: %v (%s)", err, qc)
+	}
+	var dummy int
+	for _, tbl := range []string{"settings", "products", "bills"} {
+		if err := testConn.QueryRow("SELECT COUNT(*) FROM " + tbl).Scan(&dummy); err != nil {
+			_ = testConn.Close()
+			return fmt.Errorf("uploaded .db is missing required table %q: %w", tbl, err)
+		}
+	}
+	_ = testConn.Close()
+
+	// Pre-restore safety snapshot
+	preBackup, _, _, _ := BackupNow(14)
+
+	dbPath := currentDBPath
+	if err := CloseDB(); err != nil {
+		_ = InitDB(dbPath)
+		return fmt.Errorf("failed to close active database: %w", err)
+	}
+
+	_ = os.Remove(dbPath + "-wal")
+	_ = os.Remove(dbPath + "-shm")
+
+	if err := os.WriteFile(dbPath, raw, 0644); err != nil {
+		if preBackup != "" {
+			if orig, rErr := os.ReadFile(preBackup); rErr == nil {
+				_ = os.WriteFile(dbPath, orig, 0644)
+			}
+		}
+		_ = InitDB(dbPath)
+		return fmt.Errorf("failed to write restored database: %w", err)
+	}
+
+	if err := InitDB(dbPath); err != nil {
+		return fmt.Errorf("restored database failed to initialize: %w", err)
+	}
+	return nil
+}

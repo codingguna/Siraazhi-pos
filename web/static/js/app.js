@@ -4942,6 +4942,41 @@ async function restoreBackupFile(input) {
   }
 }
 
+async function restoreDbBackupFile(input) {
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  const ok = await appConfirm(
+    `Restore full SQLite database from "${file.name}"?\n\nA safety snapshot of your current database will be saved automatically before restoring.`,
+    'Restore .db Backup',
+    'Yes, Restore Database'
+  );
+  if (!ok) {
+    input.value = '';
+    return;
+  }
+  try {
+    const formData = new FormData();
+    formData.append('file', file);
+    const headers = {};
+    if (ADMIN_TOKEN) headers['X-Admin-Token'] = ADMIN_TOKEN;
+    const resp = await fetch('/api/restore-db', {
+      method: 'POST',
+      headers,
+      body: formData,
+    });
+    const res = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      throw new Error(res.error || 'Failed to restore .db backup');
+    }
+    showToast('✅ Database (.db) restored! Reloading...', 'success', 2500);
+    setTimeout(() => location.reload(), 800);
+  } catch (err) {
+    showToast('❌ .db Restore failed: ' + err.message, 'error', 5000);
+  } finally {
+    input.value = '';
+  }
+}
+
 // Bootstrap on DOM Load
 window.addEventListener('DOMContentLoaded', initApp);
 
