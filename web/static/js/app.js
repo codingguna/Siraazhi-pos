@@ -250,6 +250,8 @@ async function initApp() {
       populateSettingsForm();
       if (SETTINGS && !SETTINGS.onboardingCompleted) {
         setTimeout(() => openOnboardingWizard(false), 300);
+      } else if (!localStorage.getItem('farm2bill_tutorial_done')) {
+        setTimeout(() => startAppTutorial(), 450);
       }
     }
 
@@ -5131,6 +5133,9 @@ async function saveOnboardingWizard() {
     populateSettingsForm();
     closeOnboardingWizard();
     showToast('✅ FPO setup saved! Ready for billing.', 'success');
+    if (!localStorage.getItem('farm2bill_tutorial_done')) {
+      setTimeout(() => startAppTutorial(), 450);
+    }
   } catch (err) {
     showToast('Failed to save FPO setup: ' + err.message, 'error');
   }
@@ -5195,4 +5200,141 @@ async function loadSystemDiagnostics() {
   } catch (err) {
     box.innerHTML = `<span style="color:#dc2626;">Diagnostics failed: ${err.message}</span>`;
   }
+}
+
+// --------------------------------------------------------------------------
+// Interactive Game-Style Walkthrough Tutorial
+// --------------------------------------------------------------------------
+const TUTORIAL_STEPS = [
+  {
+    selector: '.brand-cluster',
+    tab: 'dash',
+    title: '🌾 Welcome to Farm2Bill!',
+    desc: 'Your offline-first billing, GST, and inventory suite for Farmer Producer Companies. Let us take a quick 30-second tour!'
+  },
+  {
+    selector: 'button[data-tab="dash"]',
+    tab: 'dash',
+    title: '📊 Executive Dashboard',
+    desc: 'Track today’s sales, monthly revenue, low-stock alerts, and profit summary at a glance.'
+  },
+  {
+    selector: 'button[data-tab="pos"]',
+    tab: 'pos',
+    title: '🧾 Fast POS Billing (Press F2)',
+    desc: 'Click products or scan barcodes, switch between multiple customer carts, and print 80mm thermal receipts or A4 GST invoices in one click.'
+  },
+  {
+    selector: 'button[data-tab="inventory"]',
+    tab: 'inventory',
+    title: '🛢 Stock & Bulk CSV Import',
+    desc: 'Add products one by one or click "Import CSV" to upload your entire FPO catalog in seconds.'
+  },
+  {
+    selector: 'button[data-tab="customers"]',
+    tab: 'customers',
+    title: '👥 Customers & Credit Ledger',
+    desc: 'Auto-saved by phone number. View purchase history, B2B GSTIN, and track credit balances or advances.'
+  },
+  {
+    selector: 'button[data-tab="bills"]',
+    tab: 'bills',
+    title: '📑 Sales, Returns & GST Reports',
+    desc: 'Reprint 80mm/A4 bills, issue product returns, and export Excel / GSTR-1 CA reports anytime.'
+  },
+  {
+    selector: 'button[data-tab="settings"]',
+    tab: 'settings',
+    title: '⚙ Settings, Printers & Backups',
+    desc: 'Upload your FPO logos, set Bank/UPI QR options, configure direct printers, and restore .json or .db backups.'
+  },
+  {
+    selector: '#btnStartTutorial',
+    tab: 'dash',
+    title: '🎓 You Are All Set!',
+    desc: 'Click this Tutorial button anytime in the top bar to replay this walkthrough for new staff members.'
+  }
+];
+
+let _tutStepIdx = 0;
+
+function startAppTutorial() {
+  const overlay = $('tutorialOverlay');
+  if (!overlay) return;
+  _tutStepIdx = 0;
+  overlay.style.display = 'block';
+  renderTutorialStep();
+}
+
+function nextTutorialStep() {
+  if (_tutStepIdx >= TUTORIAL_STEPS.length - 1) {
+    endAppTutorial(true);
+    return;
+  }
+  _tutStepIdx++;
+  renderTutorialStep();
+}
+
+function prevTutorialStep() {
+  if (_tutStepIdx > 0) {
+    _tutStepIdx--;
+    renderTutorialStep();
+  }
+}
+
+function endAppTutorial(markDone) {
+  const overlay = $('tutorialOverlay');
+  if (overlay) overlay.style.display = 'none';
+  if (markDone) {
+    try { localStorage.setItem('farm2bill_tutorial_done', '1'); } catch (_) {}
+  }
+}
+
+function renderTutorialStep() {
+  const step = TUTORIAL_STEPS[_tutStepIdx];
+  if (!step) return;
+  if (step.tab && typeof switchTab === 'function') {
+    switchTab(step.tab);
+  }
+
+  $('tutorialStepBadge').textContent = `Step ${_tutStepIdx + 1} of ${TUTORIAL_STEPS.length}`;
+  $('tutorialTitle').textContent = step.title;
+  $('tutorialDesc').textContent = step.desc;
+  $('btnTutPrev').style.visibility = _tutStepIdx === 0 ? 'hidden' : 'visible';
+  $('btnTutNext').textContent = _tutStepIdx === TUTORIAL_STEPS.length - 1 ? '✅ Finish!' : 'Next →';
+
+  setTimeout(() => {
+    const target = document.querySelector(step.selector);
+    const spot = $('tutorialSpotlight');
+    const card = $('tutorialCard');
+    if (!spot || !card) return;
+
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+      const rect = target.getBoundingClientRect();
+      const pad = 6;
+      spot.style.display = 'block';
+      spot.style.top = Math.max(4, rect.top - pad) + 'px';
+      spot.style.left = Math.max(4, rect.left - pad) + 'px';
+      spot.style.width = (rect.width + pad * 2) + 'px';
+      spot.style.height = (rect.height + pad * 2) + 'px';
+
+      const cardW = 340;
+      const cardH = card.offsetHeight || 190;
+      let top = rect.bottom + 14;
+      if (top + cardH > window.innerHeight - 12) {
+        top = Math.max(12, rect.top - cardH - 14);
+      }
+      let left = rect.left;
+      if (left + cardW > window.innerWidth - 12) {
+        left = Math.max(12, window.innerWidth - cardW - 12);
+      }
+      card.style.top = top + 'px';
+      card.style.left = left + 'px';
+    } else {
+      spot.style.display = 'none';
+      card.style.top = '50%';
+      card.style.left = '50%';
+    }
+  }, 60);
 }

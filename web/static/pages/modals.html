@@ -762,4 +762,21 @@
     </div>
   </div>
 
+  <!-- Interactive Game-Style Walkthrough Tutorial Overlay -->
+  <div id="tutorialOverlay" class="tutorial-overlay" style="display:none;">
+    <div id="tutorialSpotlight" class="tutorial-spotlight"></div>
+    <div id="tutorialCard" class="tutorial-card">
+      <div class="tutorial-card-head">
+        <span id="tutorialStepBadge" class="tutorial-step-badge">Step 1 of 8</span>
+        <button type="button" class="tutorial-skip-btn" onclick="endAppTutorial(true)">Skip ✕</button>
+      </div>
+      <h3 id="tutorialTitle" class="tutorial-title">Welcome to Farm2Bill</h3>
+      <p id="tutorialDesc" class="tutorial-desc"></p>
+      <div class="tutorial-card-foot">
+        <button type="button" class="btn btn-outline" id="btnTutPrev" onclick="prevTutorialStep()" style="padding:6px 12px; font-size:12px;">← Back</button>
+        <button type="button" class="btn btn-primary" id="btnTutNext" onclick="nextTutorialStep()" style="padding:6px 14px; font-size:12px; background:#15803d; border-color:#15803d;">Next →</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toastNotificationContainer" class="toast-container"></div>
