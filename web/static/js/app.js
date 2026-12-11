@@ -4945,9 +4945,9 @@ async function restoreBackupFile(input) {
 async function restoreDbBackupFile(input) {
   const file = input && input.files && input.files[0];
   if (!file) return;
-  const ok = await appConfirm(
-    `Restore full SQLite database from "${file.name}"?\n\nA safety snapshot of your current database will be saved automatically before restoring.`,
+  const ok = await showAppConfirm(
     'Restore .db Backup',
+    `Restore full SQLite database from "${file.name}"?\n\nA safety snapshot of your current database will be saved automatically before restoring.`,
     'Yes, Restore Database'
   );
   if (!ok) {
