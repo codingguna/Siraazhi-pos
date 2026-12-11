@@ -4135,7 +4135,7 @@ function populateSettingsForm() {
   if ($('setBankAcc')) $('setBankAcc').value = s.bankAccountNo || '';
   if ($('setBankIfsc')) $('setBankIfsc').value = s.bankIfsc || '';
   if ($('setBankBranch')) $('setBankBranch').value = s.bankBranch || '';
-  if ($('setUpiId')) $('setUpiId').value = s.upiId || 'vanurfpcl@fbl';
+  if ($('setUpiId')) $('setUpiId').value = s.upiId || '';
   if ($('setSecondaryBackupDir')) $('setSecondaryBackupDir').value = s.secondaryBackupDir || '';
   $('setDefaultGSTMode').value = (s.gstDefaultOn === true) ? 'true' : 'false';
   if ($('setMasterPin')) $('setMasterPin').value = s.masterPin || '1234';

@@ -916,7 +916,7 @@ const ExportEngine = {
 
     const s = settings || {};
     const cust = ledger.customer || {};
-    const company = s.companyName || 'VANUR FARMER PRODUCER COMPANY LIMITED';
+    const company = s.companyName || 'FARMER PRODUCER COMPANY';
     const compAddr = (s.address || '') + (s.gstin ? ` • GSTIN: ${s.gstin}` : '');
     const periodStr = (ledger.fromDate || 'Start') + ' to ' + (ledger.toDate || 'Present');
 

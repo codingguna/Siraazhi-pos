@@ -694,10 +694,10 @@ const PrintEngine = {
     return `
       <div class="receipt-80mm">
         <div class="center">
-          <div class="header-title">${s.companyName || 'VANUR FARMER PRODUCER COMPANY LIMITED'}</div>
+          <div class="header-title">${s.companyName || 'FARMER PRODUCER COMPANY'}</div>
           <div class="header-title" style="font-size:15px;">${s.brandEn || 'Siraazhi'} (${this.cleanBrandTa(s)})</div>
           <div class="header-sub">${s.tagline || 'Pure Traditional Marachekku Oils'}</div>
-          <div class="header-sub">${s.address || 'Vanur, Villupuram, Tamil Nadu'}</div>
+          ${s.address ? `<div class="header-sub">${s.address}</div>` : ''}
           <div class="header-sub">Ph: ${s.phone || '-'} | FSSAI: ${s.fssai || '-'}</div>
           <div class="dashed-line"></div>
           <div class="bold" style="font-size:12px;">HARDWARE PRINTER TEST SLIP</div>
@@ -742,11 +742,11 @@ const PrintEngine = {
       <div class="invoice-a4">
         <div class="header-block">
           <div>
-            <h1>${s.companyName || 'VANUR FARMER PRODUCER COMPANY LIMITED'}</h1>
+            <h1>${s.companyName || 'FARMER PRODUCER COMPANY'}</h1>
             <div style="font-size:15px; font-weight:bold; color:#1b5e20;">
               ${s.brandEn || 'Siraazhi'} (${this.cleanBrandTa(s)}) — ${s.tagline || 'Pure Traditional Marachekku Oils'}
             </div>
-            <div>${s.address || 'Vanur, Villupuram, Tamil Nadu'}</div>
+            ${s.address ? `<div>${s.address}</div>` : ''}
             <div>Phone: <b>${s.phone || '-'}</b> | FSSAI Lic. No: <b>${s.fssai || '12423031000494'}</b></div>
           </div>
           <div style="text-align:right;">
@@ -805,7 +805,7 @@ const PrintEngine = {
         <div style="margin-top:30px; display:flex; justify-content:space-between; padding:0 10px;">
           <div></div>
           <div style="text-align:center; border-top:1px solid #000; padding-top:4px; font-size:10.5px; width:220px;">
-            For ${s.companyName || 'VANUR FARMER PRODUCER COMPANY LIMITED'}<br><br>
+            For ${s.companyName || 'FARMER PRODUCER COMPANY'}<br><br>
             <small>(Authorised Signatory)</small>
           </div>
         </div>
@@ -904,7 +904,7 @@ const PrintEngine = {
 
     const s = settings || {};
     const cust = ledger.customer || {};
-    const company = s.companyName || 'VANUR FARMER PRODUCER COMPANY LIMITED';
+    const company = s.companyName || 'FARMER PRODUCER COMPANY';
     const compAddr = (s.address || 'Villupuram, Tamil Nadu') + (s.gstin ? ` • GSTIN: <b>${s.gstin}</b>` : '') + (s.phone ? ` • Ph: <b>${s.phone}</b>` : '');
     const periodStr = (ledger.fromDate || 'Start') + ' to ' + (ledger.toDate || 'Present');
 
@@ -1045,7 +1045,7 @@ const PrintEngine = {
 
     const brandEn = (settings && settings.brandEn) || 'Siraazhi';
     const brandTa = this.cleanBrandTa(settings);
-    const company = (settings && settings.companyName) || 'Vanur Farmer Producer Company Ltd';
+    const company = (settings && settings.companyName) || 'Farmer Producer Company';
     const address = (settings && settings.address) || '';
     const phone = (settings && settings.phone) || '';
     const gstin = (settings && settings.gstin) || '';
@@ -1138,10 +1138,10 @@ const PrintEngine = {
 
     const brandEn = (settings && settings.brandEn) || 'Siraazhi';
     const brandTa = this.cleanBrandTa(settings);
-    const company = (settings && settings.companyName) || 'VANUR FARMER PRODUCER COMPANY LIMITED';
-    const address = (settings && settings.address) || 'Thailapuram Village, Vanur, Villupuram, Tamil Nadu';
-    const phone = (settings && settings.phone) || '9751680093';
-    const email = (settings && settings.email) || 'vanurfpc@gmail.com';
+    const company = (settings && settings.companyName) || 'FARMER PRODUCER COMPANY';
+    const address = (settings && settings.address) || '';
+    const phone = (settings && settings.phone) || '';
+    const email = (settings && settings.email) || '';
     const gstin = (settings && settings.gstin) || '33AAJCV1242R1ZY';
     const fssai = (settings && settings.fssai) || '12423031000494';
     const logos = getStoreLogos(settings);
