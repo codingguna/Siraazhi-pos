@@ -4958,7 +4958,8 @@ async function restoreDbBackupFile(input) {
     const formData = new FormData();
     formData.append('file', file);
     const headers = {};
-    if (ADMIN_TOKEN) headers['X-Admin-Token'] = ADMIN_TOKEN;
+    const adminToken = localStorage.getItem('siraazhi_admin_token');
+    if (adminToken) headers['X-Admin-Token'] = adminToken;
     const resp = await fetch('/api/restore-db', {
       method: 'POST',
       headers,
